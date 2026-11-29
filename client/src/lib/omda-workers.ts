@@ -1,0 +1,126 @@
+import { apiFetch } from './api'
+
+export interface OmdaWorker {
+  id: string
+  workerId: string
+  label: string
+  status: 'active' | 'revoked'
+  revision: number
+  createdAt: string
+  updatedAt: string
+  lastSeenAt: string | null
+  revokedAt: string | null
+  scope: readonly string[]
+}
+
+export interface WorkerVerification {
+  valid: boolean
+  reason: string | null
+  eventCount: number
+  lastHash: string | null
+}
+
+export interface WorkerListResponse {
+  items: Array<{ worker: OmdaWorker; verification: WorkerVerification }>
+  maxActiveWorkers: number
+}
+
+export interface WorkerCredentialResponse {
+  worker: OmdaWorker
+  workerToken: string
+  tokenDelivery: 'shown_once'
+}
+
+export interface WorkerAssignmentsResponse {
+  workerId: string
+  items: Array<{
+    assignment: {
+      id: string
+      workerId: string
+      sessionId: string
+      status: 'active' | 'revoked'
+      revision: number
+      createdAt: string
+      updatedAt: string
+      revokedAt: string | null
+    }
+    verification: WorkerVerification
+  }>
+  maxActiveAssignments: number
+}
+
+export interface TaskSessionSummary {
+  id: string
+  label: string
+  planSha256: string
+  status: 'draft' | 'running' | 'paused' | 'completed' | 'cancelled' | 'failed'
+  revision: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface TaskSessionListResponse {
+  items: TaskSessionSummary[]
+  page: number
+  pageSize: number
+  total: number
+}
+
+const workerPath = (id: string) => '/api/omda/workers/' + encodeURIComponent(id)
+const assignmentPath = (id: string, sessionId: string) =>
+  workerPath(id) + '/assignments/' + encodeURIComponent(sessionId)
+
+export function listOmdaWorkers(): Promise<WorkerListResponse> {
+  return apiFetch<WorkerListResponse>('/api/omda/workers')
+}
+
+export function listOmdaTaskSessions(): Promise<TaskSessionListResponse> {
+  return apiFetch<TaskSessionListResponse>('/api/omda/task-sessions?page=1&pageSize=100')
+}
+
+export function createOmdaWorker(label: string): Promise<WorkerCredentialResponse> {
+  return apiFetch<WorkerCredentialResponse>('/api/omda/workers', {
+    method: 'POST',
+    body: JSON.stringify({ label }),
+  })
+}
+
+export function rotateOmdaWorkerCredential(id: string, expectedRevision: number): Promise<WorkerCredentialResponse> {
+  return apiFetch<WorkerCredentialResponse>(workerPath(id) + '/rotate', {
+    method: 'POST',
+    body: JSON.stringify({ expectedRevision }),
+  })
+}
+
+export function revokeOmdaWorkerCredential(id: string, expectedRevision: number): Promise<{ worker: OmdaWorker }> {
+  return apiFetch<{ worker: OmdaWorker }>(workerPath(id) + '/revoke', {
+    method: 'POST',
+    body: JSON.stringify({ expectedRevision }),
+  })
+}
+
+export function listOmdaWorkerAssignments(id: string): Promise<WorkerAssignmentsResponse> {
+  return apiFetch<WorkerAssignmentsResponse>(workerPath(id) + '/assignments')
+}
+
+export function assignOmdaWorkerToSession(id: string, sessionId: string) {
+  return apiFetch( workerPath(id) + '/assignments', {
+    method: 'POST',
+    body: JSON.stringify({ sessionId }),
+  })
+}
+
+export function revokeOmdaWorkerAssignment(id: string, sessionId: string, expectedRevision: number) {
+  return apiFetch(assignmentPath(id, sessionId) + '/revoke', {
+    method: 'POST',
+    body: JSON.stringify({ expectedRevision }),
+  })
+}
+
+export function verifyOmdaWorker(id: string) {
+  return apiFetch(workerPath(id) + '/verify')
+}
+
+export function verifyOmdaWorkerAssignment(id: string, sessionId: string) {
+  return apiFetch(assignmentPath(id, sessionId) + '/verify')
+}

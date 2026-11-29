@@ -1,0 +1,39 @@
+name: OMDA Worker Console
+on:
+  push:
+    branches: [omda-worker-console-20261129]
+    paths:
+      - 'client/src/App.tsx'
+      - 'client/src/pages/WorkerConsolePage.tsx'
+      - 'client/src/pages/WorkerConsolePage.test.ts'
+      - 'client/src/lib/omda-workers.ts'
+      - 'client/src/lib/omda-workers.test.ts'
+      - 'integrations/omda-worker-console/**'
+      - '.github/workflows/omda-worker-console-ci.yml'
+  pull_request:
+    branches: [omda-worker-assignments-20261128]
+    paths:
+      - 'client/src/App.tsx'
+      - 'client/src/pages/WorkerConsolePage.tsx'
+      - 'client/src/pages/WorkerConsolePage.test.ts'
+      - 'client/src/lib/omda-workers.ts'
+      - 'client/src/lib/omda-workers.test.ts'
+      - 'integrations/omda-worker-console/**'
+      - '.github/workflows/omda-worker-console-ci.yml'
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Client tests and translation consistency
+        run: npm run test -w client
+      - name: Client TypeScript and production build
+        run: npm run build -w client
