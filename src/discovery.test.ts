@@ -52,7 +52,15 @@ describe('free job discovery', () => {
     expect(rank.scoreLabel).toContain('CV skill matches');
   });
   it('requests the live source rather than hardcoding job listings', async () => {
-    const fakeFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs: [listing] }) });
+    // searchJobFeeds filters against Date.now(); keep this fixture current so
+    // the unit test does not fail when the repository's static fixture expires.
+    const liveNow = Date.now();
+    const liveListing = {
+      ...listing,
+      pubDate: Math.floor(liveNow / 1000) - 86400,
+      expiryDate: Math.floor(liveNow / 1000) + 86400 * 20,
+    };
+    const fakeFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs: [liveListing] }) });
     const jobs = await searchJobFeeds(fakeFetch as unknown as typeof fetch, 'AML');
     expect(fakeFetch).toHaveBeenCalledOnce();
     const address = String(fakeFetch.mock.calls[0][0]);
