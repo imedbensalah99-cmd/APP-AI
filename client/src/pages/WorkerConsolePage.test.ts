@@ -16,7 +16,7 @@ describe('OMDA Worker Console safety and navigation contract', () => {
   it('keeps one-time worker credentials in component memory only', () => {
     expect(page).toContain('setOneTimeSecret({ token: result.workerToken')
     expect(page).toContain('navigator.clipboard.writeText(oneTimeSecret.token)')
-    expect(page).toContain('never saved by this page')
+    expect(page).toContain('never stored by this page')
     expect(page).not.toMatch(/localStorage\.(?:setItem|getItem)\([^)]*workerToken/i)
   })
 
