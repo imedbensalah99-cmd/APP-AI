@@ -179,3 +179,41 @@ export function revokeOmdaWorkerApproval(id: string, approvalId: string, expecte
     { method: 'POST', body: JSON.stringify({ expectedRevision }) },
   )
 }
+
+
+export interface OmdaWorkerExecution {
+  id: string
+  workerId: string
+  sessionId: string
+  action: 'task.prepare'
+  status: 'succeeded'
+  artifactSha256: string
+  artifactBytes: number
+  createdAt: string
+  completedAt: string
+}
+
+export interface WorkerExecutionsResponse {
+  workerId: string
+  items: Array<{
+    execution: OmdaWorkerExecution
+    verification: { valid: boolean; artifactSha256: string; artifactBytes: number }
+  }>
+  maxRetainedExecutions: number
+}
+
+export interface WorkerExecutionExportResponse {
+  execution: OmdaWorkerExecution
+  verification: { valid: boolean; artifactSha256: string; artifactBytes: number }
+  artifact: Record<string, unknown>
+}
+
+export function listOmdaWorkerExecutions(id: string): Promise<WorkerExecutionsResponse> {
+  return apiFetch<WorkerExecutionsResponse>(workerPath(id) + '/executions')
+}
+
+export function exportOmdaWorkerExecution(id: string, executionId: string): Promise<WorkerExecutionExportResponse> {
+  return apiFetch<WorkerExecutionExportResponse>(
+    workerPath(id) + '/executions/' + encodeURIComponent(executionId) + '/export',
+  )
+}

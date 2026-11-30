@@ -4,6 +4,7 @@ import { TaskSessionError } from '../lib/omda-task-session-core.js';
 import { assertOmdaWorkerSessionAssignment } from './omda-worker-assignments.js';
 import { verifyTaskSessionLease } from './omda-task-session-leases.js';
 import { verifyOmdaWorker, type OmdaWorkerPrincipal } from './omda-workers.js';
+import { createOmdaTaskPreparationExecution, getOmdaWorkerExecutionByApproval } from './omda-worker-executions.js';
 
 export const OMDA_WORKER_APPROVAL_ACTIONS = [
   'task.prepare',
@@ -450,14 +451,25 @@ export function revokeOmdaWorkerApproval(
   return { approval: publicApproval(updated, now.getTime()), verification: verifyApprovalRow(db, updated) };
 }
 
-export function consumeOmdaWorkerApproval(
+type ApprovalConsumptionResult = {
+  row?: ApprovalRow;
+  error?: TaskSessionError;
+  execution?: ReturnType<typeof createOmdaTaskPreparationExecution>;
+  replayed?: boolean;
+};
+
+function consumeOmdaWorkerApprovalInternal(
   db: Db,
   principal: OmdaWorkerPrincipal,
   sessionId: string,
   input: ConsumeOmdaWorkerApprovalInput,
-  now = new Date(),
+  now: Date,
+  prepareTask: boolean,
 ) {
-  let result: { row?: ApprovalRow; error?: TaskSessionError } | undefined;
+  if (prepareTask && input.action !== 'task.prepare') {
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'The local executor currently supports task.prepare only');
+  }
+  let result: ApprovalConsumptionResult | undefined;
   runTransaction(db, () => {
     const session = getOwnedSession(db, principal.userId, sessionId);
     if (session.status !== 'running') {
@@ -476,6 +488,16 @@ export function consumeOmdaWorkerApproval(
       throw new TaskSessionError(409, 'worker_approval_assignment_changed', 'The approval was bound to a previous assignment and is no longer usable');
     }
     assertValidApproval(db, row);
+    if (row.action !== input.action) {
+      throw new TaskSessionError(403, 'worker_approval_action_mismatch', 'The approval does not authorize this action');
+    }
+    if (prepareTask && row.status === 'consumed' && row.action === 'task.prepare') {
+      const priorExecution = getOmdaWorkerExecutionByApproval(db, principal.userId, principal.registryId, row.id);
+      if (priorExecution) {
+        result = { row, execution: priorExecution, replayed: true };
+        return;
+      }
+    }
     if (row.status !== 'approved') {
       throw new TaskSessionError(409, 'worker_approval_not_active', 'Approval is already consumed, revoked or expired');
     }
@@ -491,22 +513,60 @@ export function consumeOmdaWorkerApproval(
       result = { error: new TaskSessionError(410, 'worker_approval_expired', 'The human approval has expired') };
       return;
     }
-    if (row.action !== input.action) {
-      throw new TaskSessionError(403, 'worker_approval_action_mismatch', 'The approval does not authorize this action');
-    }
     db.prepare(
       'UPDATE omda_worker_approvals SET status = \'consumed\', revision = 2, updated_at = ?, consumed_at = ? WHERE id = ? AND status = \'approved\' AND revision = 1'
     ).run(now.toISOString(), now.toISOString(), row.id);
     appendEvent(db, row, 'consumed', now.toISOString());
-    result = { row: { ...row, status: 'consumed', revision: 2, updated_at: now.toISOString(), consumed_at: now.toISOString() } };
+    const execution = prepareTask
+      ? createOmdaTaskPreparationExecution(db, {
+          principal,
+          sessionId,
+          approvalId: row.id,
+          assignmentId: row.assignment_id,
+          leaseId: input.leaseId,
+          leaseRevision: input.leaseRevision,
+          consumedAt: now.toISOString(),
+        })
+      : undefined;
+    result = {
+      row: { ...row, status: 'consumed', revision: 2, updated_at: now.toISOString(), consumed_at: now.toISOString() },
+      execution,
+      replayed: false,
+    };
   });
-  if (!result) throw new TaskSessionError(500, 'worker_approval_consume_failed', 'Unable to consume worker approval');
+  if (!result) throw new TaskSessionError(500, 'worker_approval_consume_failed', 'Unable to process worker approval');
   if (result.error) throw result.error;
-  if (!result.row) throw new TaskSessionError(500, 'worker_approval_consume_failed', 'Unable to consume worker approval');
+  if (!result.row) throw new TaskSessionError(500, 'worker_approval_consume_failed', 'Unable to process worker approval');
   return {
     approval: publicApproval(result.row, now.getTime()),
     decision: 'approved_and_consumed' as const,
     executionStarted: false as const,
-    effect: 'none' as const,
+    effect: result.execution ? 'internal_artifact_created' as const : 'none' as const,
+    ...(result.execution ? {
+      execution: result.execution.execution,
+      verification: result.execution.verification,
+      artifact: result.execution.artifact,
+      replayed: Boolean(result.replayed),
+    } : {}),
   };
+}
+
+export function consumeOmdaWorkerApproval(
+  db: Db,
+  principal: OmdaWorkerPrincipal,
+  sessionId: string,
+  input: ConsumeOmdaWorkerApprovalInput,
+  now = new Date(),
+) {
+  return consumeOmdaWorkerApprovalInternal(db, principal, sessionId, input, now, false);
+}
+
+export function executeOmdaWorkerTaskPreparation(
+  db: Db,
+  principal: OmdaWorkerPrincipal,
+  sessionId: string,
+  input: ConsumeOmdaWorkerApprovalInput,
+  now = new Date(),
+) {
+  return consumeOmdaWorkerApprovalInternal(db, principal, sessionId, input, now, true);
 }

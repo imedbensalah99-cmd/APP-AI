@@ -56,6 +56,7 @@ const OMDA_TASK_SESSION_LEASES_FILENAME = '20261126_000001_omda_task_session_lea
 const OMDA_WORKER_REGISTRY_FILENAME = '20261127_000001_omda_worker_registry.ts';
 const OMDA_WORKER_SESSION_ASSIGNMENTS_FILENAME = '20261128_000001_omda_worker_session_assignments.ts';
 const OMDA_WORKER_APPROVALS_FILENAME = '20261130_000001_omda_worker_approvals.ts';
+const OMDA_WORKER_EXECUTIONS_FILENAME = '20261130_000002_omda_worker_executions.ts';
 
 interface SchemaRow {
   type: string;
@@ -158,6 +159,7 @@ describe('migration round trip', () => {
         OMDA_WORKER_REGISTRY_FILENAME,
         OMDA_WORKER_SESSION_ASSIGNMENTS_FILENAME,
         OMDA_WORKER_APPROVALS_FILENAME,
+        OMDA_WORKER_EXECUTIONS_FILENAME,
       ]);
     } finally {
       db.close();
