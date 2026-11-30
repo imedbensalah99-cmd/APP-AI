@@ -482,7 +482,7 @@ function consumeOmdaWorkerApprovalInternal(
       throw new TaskSessionError(404, 'worker_approval_not_found', 'Worker approval not found');
     }
     const currentAssignment = db.prepare(
-      'SELECT id FROM omda_worker_session_assignments WHERE user_id = ? AND registry_id = ? AND session_id = ? AND status = \\'active\\''
+      'SELECT id FROM omda_worker_session_assignments WHERE user_id = ? AND registry_id = ? AND session_id = ? AND status = \'active\''
     ).get(principal.userId, principal.registryId, sessionId) as { id: string } | undefined;
     if (!currentAssignment || currentAssignment.id !== row.assignment_id) {
       throw new TaskSessionError(409, 'worker_approval_assignment_changed', 'The approval was bound to a previous assignment and is no longer usable');
@@ -507,14 +507,14 @@ function consumeOmdaWorkerApprovalInternal(
     }
     if (expiryMs <= now.getTime()) {
       db.prepare(
-        'UPDATE omda_worker_approvals SET status = \\'expired\\', revision = 2, updated_at = ?, expired_at = ? WHERE id = ? AND status = \\'approved\\' AND revision = 1'
+        'UPDATE omda_worker_approvals SET status = \'expired\', revision = 2, updated_at = ?, expired_at = ? WHERE id = ? AND status = \'approved\' AND revision = 1'
       ).run(now.toISOString(), now.toISOString(), row.id);
       appendEvent(db, row, 'expired', now.toISOString());
       result = { error: new TaskSessionError(410, 'worker_approval_expired', 'The human approval has expired') };
       return;
     }
     db.prepare(
-      'UPDATE omda_worker_approvals SET status = \\'consumed\\', revision = 2, updated_at = ?, consumed_at = ? WHERE id = ? AND status = \\'approved\\' AND revision = 1'
+      'UPDATE omda_worker_approvals SET status = \'consumed\', revision = 2, updated_at = ?, consumed_at = ? WHERE id = ? AND status = \'approved\' AND revision = 1'
     ).run(now.toISOString(), now.toISOString(), row.id);
     appendEvent(db, row, 'consumed', now.toISOString());
     const execution = prepareTask
