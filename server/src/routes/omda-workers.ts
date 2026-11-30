@@ -17,6 +17,13 @@ import {
   rotateOmdaWorkerToken,
   verifyOmdaWorker,
 } from '../services/omda-workers.js';
+import {
+  OMDA_WORKER_APPROVAL_ACTIONS,
+  createOmdaWorkerApproval,
+  listOmdaWorkerApprovals,
+  revokeOmdaWorkerApproval,
+  verifyOmdaWorkerApproval,
+} from '../services/omda-worker-approvals.js';
 
 export const omdaWorkersRouter = Router();
 const REGISTRY_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -24,6 +31,12 @@ const SESSION_ID_RE = REGISTRY_ID_RE;
 const assignmentSchema = z.object({ sessionId: z.string().regex(SESSION_ID_RE) }).strict();
 const createSchema = z.object({ label: z.string().trim().min(1).max(80) }).strict();
 const revisionSchema = z.object({ expectedRevision: z.number().int().min(1).max(1_000) }).strict();
+const approvalSchema = z.object({
+  sessionId: z.string().regex(SESSION_ID_RE),
+  action: z.enum(OMDA_WORKER_APPROVAL_ACTIONS),
+  ttlSeconds: z.number().int().min(30).max(600).optional(),
+}).strict();
+const approvalRevisionSchema = z.object({ expectedRevision: z.number().int().min(1).max(2) }).strict();
 
 function ownerId(req: Request): number | null {
   const user = (req as Request & { user?: SessionUser }).user;
@@ -40,6 +53,15 @@ function parseRegistryId(req: Request, res: Response): string | null {
   const id = String(req.params.id ?? '');
   if (!REGISTRY_ID_RE.test(id)) {
     res.status(400).json({ error: { type: 'invalid_request', message: 'Invalid worker registry ID' } });
+    return null;
+  }
+  return id;
+}
+
+function parseApprovalId(req: Request, res: Response): string | null {
+  const id = String(req.params.approvalId ?? '');
+  if (!REGISTRY_ID_RE.test(id)) {
+    res.status(400).json({ error: { type: 'invalid_request', message: 'Invalid worker approval ID' } });
     return null;
   }
   return id;
@@ -172,5 +194,56 @@ omdaWorkersRouter.post('/:id/assignments/:sessionId/revoke', (req, res) => {
     return;
   }
   try { res.json(revokeOmdaWorkerSessionAssignment(getDb(), owner, id, sessionId, parsed.data.expectedRevision)); }
+  catch (error) { fail(res, error); }
+});
+
+
+omdaWorkersRouter.get('/:id/approvals', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  if (!id) return;
+  try { res.json(listOmdaWorkerApprovals(getDb(), owner, id)); } catch (error) { fail(res, error); }
+});
+
+omdaWorkersRouter.post('/:id/approvals', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  if (!id) return;
+  if (!bodyWithinLimit(req, res)) return;
+  const parsed = approvalSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { type: 'invalid_request', message: 'Provide a running session, a supported internal action and an optional TTL from 30 to 600 seconds; unknown fields are rejected' } });
+    return;
+  }
+  try {
+    const result = createOmdaWorkerApproval(getDb(), owner, id, parsed.data);
+    res.status(result.created ? 201 : 200).json(result);
+  } catch (error) { fail(res, error); }
+});
+
+omdaWorkersRouter.get('/:id/approvals/:approvalId/verify', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  const approvalId = parseApprovalId(req, res);
+  if (!id || !approvalId) return;
+  try { res.json(verifyOmdaWorkerApproval(getDb(), owner, id, approvalId)); } catch (error) { fail(res, error); }
+});
+
+omdaWorkersRouter.post('/:id/approvals/:approvalId/revoke', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  const approvalId = parseApprovalId(req, res);
+  if (!id || !approvalId) return;
+  if (!bodyWithinLimit(req, res)) return;
+  const parsed = approvalRevisionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { type: 'invalid_request', message: 'Provide expectedRevision; unknown fields are rejected' } });
+    return;
+  }
+  try { res.json(revokeOmdaWorkerApproval(getDb(), owner, id, approvalId, parsed.data.expectedRevision)); }
   catch (error) { fail(res, error); }
 });

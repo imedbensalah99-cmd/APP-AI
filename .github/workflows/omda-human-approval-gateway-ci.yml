@@ -1,0 +1,59 @@
+name: OMDA Human Approval Gateway
+on:
+  push:
+    branches: [omda-human-approval-gateway-20261130]
+    paths:
+      - 'server/src/db/migrate/defaults.ts'
+      - 'server/src/db/migrations/20261130_000001_omda_worker_approvals.ts'
+      - 'server/src/services/omda-worker-approvals.ts'
+      - 'server/src/routes/omda-workers.ts'
+      - 'server/src/routes/omda-worker-runtime.ts'
+      - 'server/src/__tests__/routes/omda-worker-approvals.test.ts'
+      - 'server/src/__tests__/routes/omda-worker-assignments.test.ts'
+      - 'server/src/__tests__/routes/omda-workers.test.ts'
+      - 'server/src/__tests__/db/migrate/roundtrip.test.ts'
+      - 'client/src/lib/omda-workers.ts'
+      - 'client/src/lib/omda-workers.test.ts'
+      - 'client/src/pages/WorkerConsolePage.tsx'
+      - 'client/src/pages/WorkerConsolePage.test.ts'
+      - 'integrations/omda-human-approval-gateway/**'
+      - '.github/workflows/omda-human-approval-gateway-ci.yml'
+  pull_request:
+    branches: [omda-worker-console-20261129]
+    paths:
+      - 'server/src/db/migrate/defaults.ts'
+      - 'server/src/db/migrations/20261130_000001_omda_worker_approvals.ts'
+      - 'server/src/services/omda-worker-approvals.ts'
+      - 'server/src/routes/omda-workers.ts'
+      - 'server/src/routes/omda-worker-runtime.ts'
+      - 'server/src/__tests__/routes/omda-worker-approvals.test.ts'
+      - 'server/src/__tests__/routes/omda-worker-assignments.test.ts'
+      - 'server/src/__tests__/routes/omda-workers.test.ts'
+      - 'server/src/__tests__/db/migrate/roundtrip.test.ts'
+      - 'client/src/lib/omda-workers.ts'
+      - 'client/src/lib/omda-workers.test.ts'
+      - 'client/src/pages/WorkerConsolePage.tsx'
+      - 'client/src/pages/WorkerConsolePage.test.ts'
+      - 'integrations/omda-human-approval-gateway/**'
+      - '.github/workflows/omda-human-approval-gateway-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Worker approval, identity, assignment, runtime and migration tests
+        run: npm run test -w server -- src/__tests__/routes/omda-worker-approvals.test.ts src/__tests__/routes/omda-worker-assignments.test.ts src/__tests__/routes/omda-workers.test.ts src/__tests__/routes/omda-task-sessions.test.ts src/__tests__/db/migrate/roundtrip.test.ts
+      - name: Server TypeScript build
+        run: npm run build -w server
+      - name: Client tests and translation consistency
+        run: npm run test -w client
+      - name: Client TypeScript and production build
+        run: npm run build -w client

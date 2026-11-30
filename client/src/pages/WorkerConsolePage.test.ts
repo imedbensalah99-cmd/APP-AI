@@ -20,6 +20,13 @@ describe('OMDA Worker Console safety and navigation contract', () => {
     expect(page).not.toMatch(/localStorage\.(?:setItem|getItem)\([^)]*workerToken/i)
   })
 
+  it('exposes short-lived one-time approvals without granting execution or external publishing', () => {
+    expect(page).toContain('Human approval gateway')
+    expect(page).toContain('createOmdaWorkerApproval')
+    expect(page).toContain('Approve once')
+    expect(page).toContain('consumed once by the assigned worker while it owns a live lease')
+  })
+
   it('does not expose an execution or external publishing action', () => {
     expect(page).not.toMatch(/\/execute|\/publish|sendEmail|submitApplication/i)
     expect(page).toContain('does not launch agents')
