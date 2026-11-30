@@ -176,6 +176,15 @@ describe('OMDA human approval gateway', () => {
       consumeBody(created.body.approval.id, 'task.prepare', newLease), worker.workerToken);
     expect(denied.status).toBe(409);
     expect(denied.body.error.type).toBe('worker_approval_assignment_changed');
+
+    const reapproved = await request('POST', '/api/omda/workers/' + worker.worker.id + '/approvals', {
+      sessionId, action: 'task.prepare',
+    });
+    expect(reapproved.status).toBe(201);
+    expect(reapproved.body.created).toBe(true);
+    expect(reapproved.body.approval.id).not.toBe(created.body.approval.id);
+    const oldVerification = await request('GET', '/api/omda/workers/' + worker.worker.id + '/approvals/' + created.body.approval.id + '/verify');
+    expect(oldVerification.body).toMatchObject({ valid: true, approval: { status: 'revoked' } });
   });
 
   it('records expiry and refuses a late consume', async () => {

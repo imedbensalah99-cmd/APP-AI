@@ -336,8 +336,14 @@ export function createOmdaWorkerApproval(
     ).get(userId, registryId, input.sessionId, input.action) as ApprovalRow | undefined;
     if (existing) {
       assertValidApproval(db, existing);
-      result = { row: existing, created: false };
-      return;
+      if (existing.assignment_id === assignment.id) {
+        result = { row: existing, created: false };
+        return;
+      }
+      db.prepare(
+        'UPDATE omda_worker_approvals SET status = \'revoked\', revision = 2, updated_at = ?, revoked_at = ? WHERE id = ? AND status = \'approved\' AND revision = 1'
+      ).run(nowIso, nowIso, existing.id);
+      appendEvent(db, existing, 'revoked', nowIso);
     }
     const retained = db.prepare('SELECT COUNT(*) AS count FROM omda_worker_approvals WHERE user_id = ?').get(userId) as { count: number };
     if (retained.count >= MAX_RETAINED_OMDA_APPROVALS_PER_USER) {
