@@ -10,18 +10,18 @@ export function up(db: Db): void {
     '  assignment_id TEXT NOT NULL REFERENCES omda_worker_session_assignments(id) ON DELETE RESTRICT,\n' +
     '  session_id TEXT NOT NULL REFERENCES omda_task_sessions(id) ON DELETE RESTRICT,\n' +
     '  worker_id TEXT NOT NULL CHECK (length(worker_id) BETWEEN 8 AND 40),\n' +
-    '  action TEXT NOT NULL CHECK (action = \\'task.prepare\\'),\n' +
-    '  status TEXT NOT NULL CHECK (status = \\'succeeded\\'),\n' +
+    '  action TEXT NOT NULL CHECK (action = \'task.prepare\'),\n' +
+    '  status TEXT NOT NULL CHECK (status = \'succeeded\'),\n' +
     '  artifact_json TEXT NOT NULL CHECK (length(CAST(artifact_json AS BLOB)) BETWEEN 2 AND 8192),\n' +
-    '  artifact_sha256 TEXT NOT NULL CHECK (length(artifact_sha256) = 64 AND artifact_sha256 NOT GLOB \\'*[^0-9a-f]*\\'),\n' +
+    '  artifact_sha256 TEXT NOT NULL CHECK (length(artifact_sha256) = 64 AND artifact_sha256 NOT GLOB \'*[^0-9a-f]*\'),\n' +
     '  artifact_bytes INTEGER NOT NULL CHECK (artifact_bytes BETWEEN 2 AND 8192),\n' +
     '  created_at TEXT NOT NULL,\n' +
     '  completed_at TEXT NOT NULL\n' +
     ');\n' +
     'CREATE INDEX IF NOT EXISTS idx_omda_worker_executions_user ON omda_worker_executions(user_id, registry_id, created_at DESC);\n' +
     'CREATE INDEX IF NOT EXISTS idx_omda_worker_executions_session ON omda_worker_executions(user_id, session_id, created_at DESC);\n' +
-    'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_executions_no_update BEFORE UPDATE ON omda_worker_executions BEGIN SELECT RAISE(ABORT, \\'OMDA worker execution artifacts are immutable\\'); END;\n' +
-    'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_executions_no_delete BEFORE DELETE ON omda_worker_executions BEGIN SELECT RAISE(ABORT, \\'OMDA worker execution artifacts are retained\\'); END;'
+    'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_executions_no_update BEFORE UPDATE ON omda_worker_executions BEGIN SELECT RAISE(ABORT, \'OMDA worker execution artifacts are immutable\'); END;\n' +
+    'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_executions_no_delete BEFORE DELETE ON omda_worker_executions BEGIN SELECT RAISE(ABORT, \'OMDA worker execution artifacts are retained\'); END;'
   );
 }
 
