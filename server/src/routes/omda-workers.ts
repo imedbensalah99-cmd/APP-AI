@@ -17,6 +17,7 @@ import {
   rotateOmdaWorkerToken,
   verifyOmdaWorker,
 } from '../services/omda-workers.js';
+import { exportOmdaWorkerExecution, listOmdaWorkerExecutions } from '../services/omda-worker-executions.js';
 import {
   OMDA_WORKER_APPROVAL_ACTIONS,
   createOmdaWorkerApproval,
@@ -53,6 +54,15 @@ function parseRegistryId(req: Request, res: Response): string | null {
   const id = String(req.params.id ?? '');
   if (!REGISTRY_ID_RE.test(id)) {
     res.status(400).json({ error: { type: 'invalid_request', message: 'Invalid worker registry ID' } });
+    return null;
+  }
+  return id;
+}
+
+function parseExecutionId(req: Request, res: Response): string | null {
+  const id = String(req.params.executionId ?? '');
+  if (!REGISTRY_ID_RE.test(id)) {
+    res.status(400).json({ error: { type: 'invalid_request', message: 'Invalid worker execution ID' } });
     return null;
   }
   return id;
@@ -246,4 +256,29 @@ omdaWorkersRouter.post('/:id/approvals/:approvalId/revoke', (req, res) => {
   }
   try { res.json(revokeOmdaWorkerApproval(getDb(), owner, id, approvalId, parsed.data.expectedRevision)); }
   catch (error) { fail(res, error); }
+});
+
+
+omdaWorkersRouter.get('/:id/executions', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  if (!id) return;
+  try { res.json(listOmdaWorkerExecutions(getDb(), owner, id)); } catch (error) { fail(res, error); }
+});
+
+omdaWorkersRouter.get('/:id/executions/:executionId/export', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  const executionId = parseExecutionId(req, res);
+  if (!id || !executionId) return;
+  try {
+    const bundle = exportOmdaWorkerExecution(getDb(), owner, id, executionId);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="omda-task-preparation-' + executionId + '.json"');
+    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.status(200).json(bundle);
+  } catch (error) { fail(res, error); }
 });

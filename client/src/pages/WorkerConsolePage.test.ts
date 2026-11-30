@@ -32,4 +32,12 @@ describe('OMDA Worker Console safety and navigation contract', () => {
     expect(page).toContain('does not launch agents')
     expect(page).toContain('Only running sessions can be assigned')
   })
+
+  it('exposes downloadable task preparation receipts without implying task execution', () => {
+    expect(page).toContain('Task preparation artifacts')
+    expect(page).toContain('listOmdaWorkerExecutions')
+    expect(page).toContain('exportOmdaWorkerExecution')
+    expect(page).toContain('Download JSON')
+    expect(page).toContain('They do not start the task or cause external side effects')
+  })
 })

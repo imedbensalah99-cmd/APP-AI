@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, CircleAlert, Copy, KeyRound, Link2, Plus, RefreshCw, ShieldCheck, ShieldX, Unlink, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, Copy, FileDown, KeyRound, Link2, Plus, RefreshCw, ShieldCheck, ShieldX, Unlink, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/page-header'
 import {
   assignOmdaWorkerToSession,
   createOmdaWorkerApproval,
   createOmdaWorker,
+  exportOmdaWorkerExecution,
   listOmdaTaskSessions,
   listOmdaWorkerAssignments,
   listOmdaWorkerApprovals,
+  listOmdaWorkerExecutions,
   listOmdaWorkers,
   revokeOmdaWorkerAssignment,
   revokeOmdaWorkerApproval,
@@ -28,7 +30,7 @@ function formatDate(value: string | null): string {
 }
 
 function StatusPill({ status }: { status: string }) {
-  const tone = status === 'active' || status === 'running'
+  const tone = status === 'active' || status === 'running' || status === 'succeeded'
     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
     : status === 'revoked' || status === 'failed' || status === 'cancelled'
       ? 'border-destructive/30 bg-destructive/10 text-destructive'
@@ -46,6 +48,7 @@ export default function WorkerConsolePage() {
   const [oneTimeSecret, setOneTimeSecret] = useState<OneTimeSecret | null>(null)
   const [actionError, setActionError] = useState('')
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [downloadBusyId, setDownloadBusyId] = useState('')
 
   const workersQuery = useQuery({
     queryKey: ['omda-workers'],
@@ -63,6 +66,11 @@ export default function WorkerConsolePage() {
   const approvalsQuery = useQuery({
     queryKey: ['omda-worker-approvals', selectedWorkerId],
     queryFn: () => listOmdaWorkerApprovals(selectedWorkerId),
+    enabled: Boolean(selectedWorkerId),
+  })
+  const executionsQuery = useQuery({
+    queryKey: ['omda-worker-executions', selectedWorkerId],
+    queryFn: () => listOmdaWorkerExecutions(selectedWorkerId),
     enabled: Boolean(selectedWorkerId),
   })
 
@@ -96,6 +104,7 @@ export default function WorkerConsolePage() {
     if (selectedWorkerId) {
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-assignments', selectedWorkerId] })
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-approvals', selectedWorkerId] })
+      void queryClient.invalidateQueries({ queryKey: ['omda-worker-executions', selectedWorkerId] })
     }
   }
 
@@ -188,6 +197,29 @@ export default function WorkerConsolePage() {
       setCopyState('copied')
     } catch {
       setCopyState('failed')
+    }
+  }
+
+  async function downloadExecution(executionId: string) {
+    if (!selectedWorkerId) return
+    setDownloadBusyId(executionId)
+    setActionError('')
+    try {
+      const result = await exportOmdaWorkerExecution(selectedWorkerId, executionId)
+      if (!result.verification.valid) throw new Error('Task preparation artifact failed integrity verification')
+      const blob = new Blob([JSON.stringify(result.artifact, null, 2)], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = 'omda-task-preparation-' + executionId + '.json'
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to download task preparation artifact')
+    } finally {
+      setDownloadBusyId('')
     }
   }
 
@@ -552,6 +584,68 @@ export default function WorkerConsolePage() {
               </div>
             )}
           </>
+        )}
+      </section>
+
+      <section className="rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-semibold">Task preparation artifacts</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Locally generated, integrity-checked JSON packets. They do not start the task or cause external side effects.
+            </p>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {executionsQuery.data?.items.length ?? 0} recent / {executionsQuery.data?.maxRetainedExecutions ?? 200} retained limit
+          </span>
+        </div>
+        {!selectedWorker ? (
+          <p className="py-5 text-sm text-muted-foreground">Select a worker first.</p>
+        ) : executionsQuery.isLoading ? (
+          <p className="py-5 text-sm text-muted-foreground">Loading task preparation artifacts…</p>
+        ) : executionsQuery.isError ? (
+          <p role="alert" className="py-4 text-sm text-destructive">Unable to load task preparation artifacts.</p>
+        ) : (executionsQuery.data?.items.length ?? 0) === 0 ? (
+          <p className="py-5 text-sm text-muted-foreground">No task preparation artifacts have been created by this worker.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {executionsQuery.data!.items.map(item => {
+              const execution = item.execution
+              return (
+                <div key={execution.id} className="rounded-xl border p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">Task preparation · {execution.sessionId}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        SHA-256: {execution.artifactSha256}
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {execution.artifactBytes} bytes · {formatDate(execution.completedAt)}
+                      </p>
+                    </div>
+                    <StatusPill status={item.verification.valid ? execution.status : 'invalid'} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                      {item.verification.valid
+                        ? <CheckCircle2 className="size-3 text-emerald-600" />
+                        : <CircleAlert className="size-3 text-destructive" />}
+                      {item.verification.valid ? 'Artifact integrity valid' : 'Artifact integrity invalid'}
+                    </span>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      disabled={!item.verification.valid || downloadBusyId === execution.id}
+                      onClick={() => void downloadExecution(execution.id)}
+                    >
+                      <FileDown className="size-3" />
+                      {downloadBusyId === execution.id ? 'Preparing…' : 'Download JSON'}
+                    </Button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         )}
       </section>
 

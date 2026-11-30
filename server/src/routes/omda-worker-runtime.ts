@@ -6,7 +6,7 @@ import { TaskSessionError } from '../lib/omda-task-session-core.js';
 import { requireOmdaWorkerAuth } from '../middleware/omdaWorkerAuth.js';
 import type { OmdaWorkerPrincipal } from '../services/omda-workers.js';
 import { assertOmdaWorkerSessionAssignment } from '../services/omda-worker-assignments.js';
-import { OMDA_WORKER_APPROVAL_ACTIONS, consumeOmdaWorkerApproval } from '../services/omda-worker-approvals.js';
+import { OMDA_WORKER_APPROVAL_ACTIONS, consumeOmdaWorkerApproval, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
 import {
   claimTaskSessionLease,
   getTaskSessionLease,
@@ -152,6 +152,10 @@ omdaWorkerRuntimeRouter.post('/task-sessions/:id/approvals/consume', (req, res) 
     return;
   }
   try {
-    res.json(consumeOmdaWorkerApproval(getDb(), principal, id, parsed.data));
+    const db = getDb();
+    const result = parsed.data.action === 'task.prepare'
+      ? executeOmdaWorkerTaskPreparation(db, principal, id, parsed.data)
+      : consumeOmdaWorkerApproval(db, principal, id, parsed.data);
+    res.json(result);
   } catch (error) { fail(res, error); }
 });
