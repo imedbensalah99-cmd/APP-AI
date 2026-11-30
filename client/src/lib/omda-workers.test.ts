@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiFetch } from './api'
 import {
   assignOmdaWorkerToSession,
+  createOmdaWorkerApproval,
+  listOmdaWorkerApprovals,
+  revokeOmdaWorkerApproval,
   createOmdaWorker,
   listOmdaTaskSessions,
   listOmdaWorkerAssignments,
@@ -70,6 +73,30 @@ describe('OMDA worker console API client', () => {
     expect(mockedApiFetch).toHaveBeenLastCalledWith('/api/omda/workers/worker-id/assignments/session%2Fid/revoke', {
       method: 'POST',
       body: JSON.stringify({ expectedRevision: 2 }),
+    })
+  })
+
+  it('lists, grants and revision-revokes one-time approvals for the selected worker', async () => {
+    mockedApiFetch.mockResolvedValueOnce({ items: [], maxActiveApprovals: 10 })
+    await listOmdaWorkerApprovals('worker-id')
+    expect(mockedApiFetch).toHaveBeenCalledWith('/api/omda/workers/worker-id/approvals')
+
+    mockedApiFetch.mockResolvedValueOnce({ created: true })
+    await createOmdaWorkerApproval('worker-id', {
+      sessionId: 'session-id',
+      action: 'artifact.generate',
+      ttlSeconds: 90,
+    })
+    expect(mockedApiFetch).toHaveBeenLastCalledWith('/api/omda/workers/worker-id/approvals', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId: 'session-id', action: 'artifact.generate', ttlSeconds: 90 }),
+    })
+
+    mockedApiFetch.mockResolvedValueOnce({})
+    await revokeOmdaWorkerApproval('worker-id', 'approval/id', 1)
+    expect(mockedApiFetch).toHaveBeenLastCalledWith('/api/omda/workers/worker-id/approvals/approval%2Fid/revoke', {
+      method: 'POST',
+      body: JSON.stringify({ expectedRevision: 1 }),
     })
   })
 })

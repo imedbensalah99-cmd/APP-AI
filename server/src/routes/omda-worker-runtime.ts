@@ -6,6 +6,7 @@ import { TaskSessionError } from '../lib/omda-task-session-core.js';
 import { requireOmdaWorkerAuth } from '../middleware/omdaWorkerAuth.js';
 import type { OmdaWorkerPrincipal } from '../services/omda-workers.js';
 import { assertOmdaWorkerSessionAssignment } from '../services/omda-worker-assignments.js';
+import { OMDA_WORKER_APPROVAL_ACTIONS, consumeOmdaWorkerApproval } from '../services/omda-worker-approvals.js';
 import {
   claimTaskSessionLease,
   getTaskSessionLease,
@@ -16,6 +17,13 @@ import {
 export const omdaWorkerRuntimeRouter = Router();
 const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const claimSchema = z.object({ ttlSeconds: z.number().int().min(30).max(300).optional() }).strict();
+const consumeApprovalSchema = z.object({
+  approvalId: z.string().uuid(),
+  action: z.enum(OMDA_WORKER_APPROVAL_ACTIONS),
+  leaseId: z.string().uuid(),
+  leaseToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  leaseRevision: z.number().int().min(1).max(2_000),
+}).strict();
 const mutateSchema = z.object({
   leaseId: z.string().uuid(),
   leaseToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
@@ -129,5 +137,21 @@ omdaWorkerRuntimeRouter.post('/task-sessions/:id/lease/release', (req, res) => {
   try {
     assertOmdaWorkerSessionAssignment(getDb(), principal, id);
     res.json(releaseTaskSessionLease(getDb(), principal.userId, id, parsed.data, undefined, principal.workerId));
+  } catch (error) { fail(res, error); }
+});
+
+
+omdaWorkerRuntimeRouter.post('/task-sessions/:id/approvals/consume', (req, res) => {
+  const principal = worker(req);
+  const id = parseSessionId(req, res);
+  if (!principal || !id) return;
+  if (!bodyWithinLimit(req, res)) return;
+  const parsed = consumeApprovalSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { type: 'invalid_request', message: 'Provide approvalId, action, leaseId, leaseToken and leaseRevision; unknown fields are rejected' } });
+    return;
+  }
+  try {
+    res.json(consumeOmdaWorkerApproval(getDb(), principal, id, parsed.data));
   } catch (error) { fail(res, error); }
 });

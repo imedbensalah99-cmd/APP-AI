@@ -5,14 +5,18 @@ import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/page-header'
 import {
   assignOmdaWorkerToSession,
+  createOmdaWorkerApproval,
   createOmdaWorker,
   listOmdaTaskSessions,
   listOmdaWorkerAssignments,
+  listOmdaWorkerApprovals,
   listOmdaWorkers,
   revokeOmdaWorkerAssignment,
+  revokeOmdaWorkerApproval,
   revokeOmdaWorkerCredential,
   rotateOmdaWorkerCredential,
   type OmdaWorker,
+  type OmdaWorkerApprovalAction,
 } from '@/lib/omda-workers'
 
 type OneTimeSecret = { token: string; label: string; action: 'created' | 'rotated' }
@@ -37,6 +41,8 @@ export default function WorkerConsolePage() {
   const [label, setLabel] = useState('')
   const [selectedWorkerId, setSelectedWorkerId] = useState('')
   const [selectedSessionId, setSelectedSessionId] = useState('')
+  const [approvalSessionId, setApprovalSessionId] = useState('')
+  const [approvalAction, setApprovalAction] = useState<OmdaWorkerApprovalAction>('task.prepare')
   const [oneTimeSecret, setOneTimeSecret] = useState<OneTimeSecret | null>(null)
   const [actionError, setActionError] = useState('')
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -54,11 +60,18 @@ export default function WorkerConsolePage() {
     queryFn: () => listOmdaWorkerAssignments(selectedWorkerId),
     enabled: Boolean(selectedWorkerId),
   })
+  const approvalsQuery = useQuery({
+    queryKey: ['omda-worker-approvals', selectedWorkerId],
+    queryFn: () => listOmdaWorkerApprovals(selectedWorkerId),
+    enabled: Boolean(selectedWorkerId),
+  })
 
   const workers = workersQuery.data?.items ?? []
   const selectedEntry = workers.find(entry => entry.worker.id === selectedWorkerId)
   const selectedWorker = selectedEntry?.worker
   const assignments = assignmentsQuery.data?.items ?? []
+  const approvals = approvalsQuery.data?.items ?? []
+  const activeApprovals = approvals.filter(item => item.approval.status === 'approved' && !item.approval.expired)
   const activeAssignments = useMemo(
     () => assignments.filter(item => item.assignment.status === 'active'),
     [assignments],
@@ -82,6 +95,7 @@ export default function WorkerConsolePage() {
     void queryClient.invalidateQueries({ queryKey: ['omda-task-sessions', 'worker-console'] })
     if (selectedWorkerId) {
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-assignments', selectedWorkerId] })
+      void queryClient.invalidateQueries({ queryKey: ['omda-worker-approvals', selectedWorkerId] })
     }
   }
 
@@ -140,8 +154,32 @@ export default function WorkerConsolePage() {
     onError: error => setActionError(error instanceof Error ? error.message : 'Unable to revoke assignment'),
   })
 
+
+
+  const createApprovalMutation = useMutation({
+    mutationFn: ({ workerId, sessionId, action }: { workerId: string; sessionId: string; action: OmdaWorkerApprovalAction }) =>
+      createOmdaWorkerApproval(workerId, { sessionId, action, ttlSeconds: 120 }),
+    onSuccess: () => {
+      setApprovalSessionId('')
+      setActionError('')
+      void queryClient.invalidateQueries({ queryKey: ['omda-worker-approvals', selectedWorkerId] })
+    },
+    onError: error => setActionError(error instanceof Error ? error.message : 'Unable to create approval'),
+  })
+
+  const revokeApprovalMutation = useMutation({
+    mutationFn: ({ workerId, approvalId, revision }: { workerId: string; approvalId: string; revision: number }) =>
+      revokeOmdaWorkerApproval(workerId, approvalId, revision),
+    onSuccess: () => {
+      setActionError('')
+      void queryClient.invalidateQueries({ queryKey: ['omda-worker-approvals', selectedWorkerId] })
+    },
+    onError: error => setActionError(error instanceof Error ? error.message : 'Unable to revoke approval'),
+  })
+
   const busy = createMutation.isPending || rotateMutation.isPending || revokeMutation.isPending
     || assignMutation.isPending || revokeAssignmentMutation.isPending
+    || createApprovalMutation.isPending || revokeApprovalMutation.isPending
 
   async function copySecret() {
     if (!oneTimeSecret) return
@@ -266,7 +304,7 @@ export default function WorkerConsolePage() {
                     <button
                       key={worker.id}
                       type="button"
-                      onClick={() => setSelectedWorkerId(worker.id)}
+                      onClick={() => { setSelectedWorkerId(worker.id); setSelectedSessionId(''); setApprovalSessionId('') }}
                       aria-pressed={selected}
                       className={'w-full rounded-xl border p-3 text-left transition-colors ' + (selected ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50')}
                     >
@@ -413,13 +451,117 @@ export default function WorkerConsolePage() {
         </div>
       </section>
 
+
+      <section className="rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-semibold">Human approval gateway</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Grant one short-lived approval for one assigned running session and one internal-only action.
+            </p>
+          </div>
+          <span className="text-xs text-muted-foreground">{activeApprovals.length} active / {approvals.length} retained</span>
+        </div>
+        {!selectedWorker ? (
+          <p className="py-5 text-sm text-muted-foreground">Select a worker first.</p>
+        ) : (
+          <>
+            <form className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" onSubmit={event => {
+              event.preventDefault()
+              if (approvalSessionId && assignedSessionIds.has(approvalSessionId) && selectedWorker.status === 'active') {
+                createApprovalMutation.mutate({ workerId: selectedWorker.id, sessionId: approvalSessionId, action: approvalAction })
+              }
+            }}>
+              <select
+                aria-label="Approval task session"
+                className="h-9 min-w-0 rounded-lg border bg-background px-3 text-sm"
+                value={approvalSessionId}
+                onChange={event => setApprovalSessionId(event.target.value)}
+              >
+                <option value="">Choose an assigned running task…</option>
+                {runningSessions.filter(session => assignedSessionIds.has(session.id)).map(session => (
+                  <option key={session.id} value={session.id}>{session.label}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Approved action"
+                className="h-9 min-w-0 rounded-lg border bg-background px-3 text-sm"
+                value={approvalAction}
+                onChange={event => setApprovalAction(event.target.value as OmdaWorkerApprovalAction)}
+              >
+                <option value="task.prepare">Prepare task</option>
+                <option value="artifact.generate">Generate artifact</option>
+                <option value="website.preview">Build website preview</option>
+                <option value="job.draft">Draft job application</option>
+                <option value="email.draft">Draft email</option>
+              </select>
+              <Button type="submit" size="sm" disabled={!approvalSessionId || !assignedSessionIds.has(approvalSessionId) || selectedWorker.status !== 'active' || busy}>
+                <ShieldCheck className="size-4" /> Approve once
+              </Button>
+            </form>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Approval expires after 120 seconds and can be consumed once by the assigned worker while it owns a live lease.
+            </p>
+            {approvalsQuery.isLoading ? (
+              <p className="py-5 text-sm text-muted-foreground">Loading approvals…</p>
+            ) : approvalsQuery.isError ? (
+              <p role="alert" className="py-4 text-sm text-destructive">Unable to load approvals.</p>
+            ) : approvals.length === 0 ? (
+              <p className="py-5 text-sm text-muted-foreground">No approval history for this worker.</p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                {approvals.map(item => {
+                  const approval = item.approval
+                  const session = sessionsQuery.data?.items.find(entry => entry.id === approval.sessionId)
+                  const status = approval.expired ? 'expired' : approval.status
+                  return (
+                    <div key={approval.id} className="rounded-xl border p-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">{approval.action}</p>
+                          <p className="mt-1 truncate text-xs text-muted-foreground">{session?.label ?? approval.sessionId}</p>
+                          <p className="mt-1 text-[10px] text-muted-foreground">Expires: {formatDate(approval.expiresAt)}</p>
+                        </div>
+                        <StatusPill status={status} />
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                          {item.verification.valid
+                            ? <CheckCircle2 className="size-3 text-emerald-600" />
+                            : <CircleAlert className="size-3 text-destructive" />}
+                          {item.verification.valid ? 'Audit valid' : 'Audit invalid'}
+                        </span>
+                        {approval.status === 'approved' && !approval.expired && (
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() => revokeApprovalMutation.mutate({
+                              workerId: selectedWorker.id,
+                              approvalId: approval.id,
+                              revision: approval.revision,
+                            })}
+                          >
+                            <Unlink className="size-3" /> Revoke approval
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
       <section className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-4">
         <div className="flex items-start gap-2">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-sky-300" />
           <div>
             <h2 className="text-sm font-semibold">Safety boundary</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              This console manages credentials and explicit task assignments only. It does not launch agents, execute commands, call model providers, publish content, send email, or submit applications. Worker credentials are never saved in browser storage.
+              This console manages credentials, task assignments and one-time internal approvals only. Consuming an approval records authorization but does not launch agents, execute commands, call model providers, publish content, send email, or submit applications. Worker credentials are never saved in browser storage.
             </p>
           </div>
         </div>

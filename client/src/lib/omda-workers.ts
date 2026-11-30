@@ -66,6 +66,38 @@ export interface TaskSessionListResponse {
   total: number
 }
 
+
+export const OMDA_WORKER_APPROVAL_ACTIONS = [
+  'task.prepare',
+  'artifact.generate',
+  'website.preview',
+  'job.draft',
+  'email.draft',
+] as const
+export type OmdaWorkerApprovalAction = typeof OMDA_WORKER_APPROVAL_ACTIONS[number]
+
+export interface OmdaWorkerApproval {
+  id: string
+  workerId: string
+  sessionId: string
+  action: OmdaWorkerApprovalAction
+  status: 'approved' | 'consumed' | 'revoked' | 'expired'
+  expired: boolean
+  revision: number
+  createdAt: string
+  updatedAt: string
+  expiresAt: string
+  consumedAt: string | null
+  revokedAt: string | null
+  expiredAt: string | null
+}
+
+export interface WorkerApprovalsResponse {
+  workerId: string
+  items: Array<{ approval: OmdaWorkerApproval; verification: WorkerVerification }>
+  maxActiveApprovals: number
+}
+
 const workerPath = (id: string) => '/api/omda/workers/' + encodeURIComponent(id)
 const assignmentPath = (id: string, sessionId: string) =>
   workerPath(id) + '/assignments/' + encodeURIComponent(sessionId)
@@ -123,4 +155,26 @@ export function verifyOmdaWorker(id: string) {
 
 export function verifyOmdaWorkerAssignment(id: string, sessionId: string) {
   return apiFetch(assignmentPath(id, sessionId) + '/verify')
+}
+
+
+export function listOmdaWorkerApprovals(id: string): Promise<WorkerApprovalsResponse> {
+  return apiFetch<WorkerApprovalsResponse>(workerPath(id) + '/approvals')
+}
+
+export function createOmdaWorkerApproval(
+  id: string,
+  input: { sessionId: string; action: OmdaWorkerApprovalAction; ttlSeconds?: number },
+) {
+  return apiFetch<{ approval: OmdaWorkerApproval; verification: WorkerVerification; created: boolean; ttlSeconds: number }>(
+    workerPath(id) + '/approvals',
+    { method: 'POST', body: JSON.stringify(input) },
+  )
+}
+
+export function revokeOmdaWorkerApproval(id: string, approvalId: string, expectedRevision: number) {
+  return apiFetch<{ approval: OmdaWorkerApproval; verification: WorkerVerification }>(
+    workerPath(id) + '/approvals/' + encodeURIComponent(approvalId) + '/revoke',
+    { method: 'POST', body: JSON.stringify({ expectedRevision }) },
+  )
 }
