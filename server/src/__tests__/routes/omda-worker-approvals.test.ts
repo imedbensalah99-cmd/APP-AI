@@ -152,6 +152,32 @@ describe('OMDA human approval gateway', () => {
     expect(denied.body.error.type).toBe('lease_worker_mismatch');
   });
 
+  it('does not revive an approval after its original worker assignment is revoked and regranted', async () => {
+    const worker = await createWorker('assignment-bound-approval-worker');
+    const sessionId = await createRunningSession('Assignment-bound approval');
+    await assign(worker.worker.id, sessionId);
+    const oldLease = await claim(worker.workerToken, sessionId);
+    const created = await request('POST', '/api/omda/workers/' + worker.worker.id + '/approvals', {
+      sessionId, action: 'task.prepare',
+    });
+    expect(created.status).toBe(201);
+
+    const assignment = await request('GET', '/api/omda/workers/' + worker.worker.id + '/assignments');
+    const active = assignment.body.items.find((item: { assignment: { status: string } }) => item.assignment.status === 'active').assignment;
+    const revoked = await request('POST', '/api/omda/workers/' + worker.worker.id + '/assignments/' + sessionId + '/revoke', {
+      expectedRevision: active.revision,
+    });
+    expect(revoked.status).toBe(200);
+    await assign(worker.worker.id, sessionId);
+    const newLease = await claim(worker.workerToken, sessionId);
+    expect(newLease.lease.leaseId).not.toBe(oldLease.lease.leaseId);
+
+    const denied = await request('POST', '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume',
+      consumeBody(created.body.approval.id, 'task.prepare', newLease), worker.workerToken);
+    expect(denied.status).toBe(409);
+    expect(denied.body.error.type).toBe('worker_approval_assignment_changed');
+  });
+
   it('records expiry and refuses a late consume', async () => {
     const worker = await createWorker('expired-approval-worker');
     const sessionId = await createRunningSession('Expired approval');

@@ -55,7 +55,7 @@ A successful response is an authorization decision only: \`executionStarted=fals
 
 - Dashboard session is required for owner grant/list/revoke/verify.
 - Worker Credential is required for consume; Dashboard credentials are rejected by the worker runtime.
-- Approvals are bound to immutable worker, session and action fields.
+- Approvals are bound to immutable worker, exact assignment record, session and action fields; revoking and regranting an assignment never revives an older approval.
 - Approval history is append-only with a SHA-256 event chain.
 - Approval consumption requires a live lease owned by the authenticated worker and an intact lease ledger.
 - Replays, expired approvals, revoked approvals, stale lease revisions and action mismatches fail closed.

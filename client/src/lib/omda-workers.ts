@@ -79,6 +79,7 @@ export type OmdaWorkerApprovalAction = typeof OMDA_WORKER_APPROVAL_ACTIONS[numbe
 export interface OmdaWorkerApproval {
   id: string
   workerId: string
+  assignmentId: string
   sessionId: string
   action: OmdaWorkerApprovalAction
   status: 'approved' | 'consumed' | 'revoked' | 'expired'

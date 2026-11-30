@@ -6,6 +6,7 @@ export function up(db: Db): void {
     '  id TEXT PRIMARY KEY,\n' +
     '  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,\n' +
     '  registry_id TEXT NOT NULL REFERENCES omda_workers(id) ON DELETE RESTRICT,\n' +
+    '  assignment_id TEXT NOT NULL REFERENCES omda_worker_session_assignments(id) ON DELETE RESTRICT,\n' +
     '  worker_id TEXT NOT NULL CHECK (length(worker_id) BETWEEN 8 AND 40),\n' +
     '  session_id TEXT NOT NULL REFERENCES omda_task_sessions(id) ON DELETE RESTRICT,\n' +
     '  action TEXT NOT NULL CHECK (action IN (\'task.prepare\', \'artifact.generate\', \'website.preview\', \'job.draft\', \'email.draft\')),\n' +
@@ -32,7 +33,7 @@ export function up(db: Db): void {
     '  event_hash TEXT NOT NULL CHECK (length(event_hash) = 64 AND event_hash NOT GLOB \'*[^0-9a-f]*\'),\n' +
     '  PRIMARY KEY (approval_id, seq)\n' +
     ');\n' +
-    'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_approvals_identity_immutable BEFORE UPDATE OF id, user_id, registry_id, worker_id, session_id, action, created_at, expires_at ON omda_worker_approvals BEGIN SELECT RAISE(ABORT, \'OMDA worker approval identity is immutable\'); END;\n' +
+    'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_approvals_identity_immutable BEFORE UPDATE OF id, user_id, registry_id, assignment_id, worker_id, session_id, action, created_at, expires_at ON omda_worker_approvals BEGIN SELECT RAISE(ABORT, \'OMDA worker approval identity is immutable\'); END;\n' +
     'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_approvals_no_delete BEFORE DELETE ON omda_worker_approvals BEGIN SELECT RAISE(ABORT, \'OMDA worker approvals are retained\'); END;\n' +
     'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_approval_events_no_update BEFORE UPDATE ON omda_worker_approval_events BEGIN SELECT RAISE(ABORT, \'OMDA worker approval events are append-only\'); END;\n' +
     'CREATE TRIGGER IF NOT EXISTS trg_omda_worker_approval_events_no_delete BEFORE DELETE ON omda_worker_approval_events BEGIN SELECT RAISE(ABORT, \'OMDA worker approval events are append-only\'); END;'

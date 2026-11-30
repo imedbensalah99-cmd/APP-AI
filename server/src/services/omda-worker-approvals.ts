@@ -31,6 +31,7 @@ interface ApprovalRow {
   id: string;
   user_id: number;
   registry_id: string;
+  assignment_id: string;
   worker_id: string;
   session_id: string;
   action: OmdaWorkerApprovalAction;
@@ -101,6 +102,7 @@ function hashEvent(input: {
   approvalId: string;
   userId: number;
   registryId: string;
+  assignmentId: string;
   workerId: string;
   sessionId: string;
   action: OmdaWorkerApprovalAction;
@@ -131,7 +133,7 @@ function getOwnedSession(db: Db, userId: number, sessionId: string): { id: strin
 }
 function getApprovalRow(db: Db, userId: number, registryId: string, approvalId: string): ApprovalRow {
   const row = db.prepare(
-    'SELECT id, user_id, registry_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
+    'SELECT id, user_id, registry_id, assignment_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
     'FROM omda_worker_approvals WHERE id = ? AND user_id = ? AND registry_id = ?'
   ).get(approvalId, userId, registryId) as ApprovalRow | undefined;
   if (!row) throw new TaskSessionError(404, 'worker_approval_not_found', 'Worker approval not found');
@@ -158,6 +160,7 @@ function verifyApprovalRow(db: Db, row: ApprovalRow) {
       approvalId: row.id,
       userId: row.user_id,
       registryId: row.registry_id,
+      assignmentId: row.assignment_id,
       workerId: row.worker_id,
       sessionId: row.session_id,
       action: row.action,
@@ -203,6 +206,7 @@ function appendEvent(db: Db, row: ApprovalRow, action: ApprovalEventAction, occu
     approvalId: row.id,
     userId: row.user_id,
     registryId: row.registry_id,
+    assignmentId: row.assignment_id,
     workerId: row.worker_id,
     sessionId: row.session_id,
     action: row.action,
@@ -221,6 +225,7 @@ function publicApproval(row: ApprovalRow, nowMs = Date.now()) {
   return {
     id: row.id,
     workerId: row.worker_id,
+    assignmentId: row.assignment_id,
     sessionId: row.session_id,
     action: row.action,
     status: row.status,
@@ -239,7 +244,7 @@ function principalFor(worker: { workerId: string; label: string; revision: numbe
 }
 function expireOverdueApprovals(db: Db, userId: number, now: Date, registryId?: string): void {
   const sql =
-    'SELECT id, user_id, registry_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
+    'SELECT id, user_id, registry_id, assignment_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
     'FROM omda_worker_approvals WHERE user_id = ? AND status = \'approved\' AND expires_at <= ? ' +
     (registryId ? 'AND registry_id = ? ' : '') +
     'ORDER BY expires_at ASC LIMIT ?';
@@ -320,9 +325,13 @@ export function createOmdaWorkerApproval(
       throw new TaskSessionError(409, 'session_not_running', 'Approvals can only be granted for running task sessions');
     }
     assertOmdaWorkerSessionAssignment(db, principalFor(worker, userId, registryId), input.sessionId);
+    const assignment = db.prepare(
+      'SELECT id FROM omda_worker_session_assignments WHERE user_id = ? AND registry_id = ? AND session_id = ? AND status = \'active\''
+    ).get(userId, registryId, input.sessionId) as { id: string } | undefined;
+    if (!assignment) throw new TaskSessionError(403, 'worker_assignment_required', 'An active worker assignment is required');
     expireOverdueApprovals(db, userId, now);
     const existing = db.prepare(
-      'SELECT id, user_id, registry_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
+      'SELECT id, user_id, registry_id, assignment_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
       'FROM omda_worker_approvals WHERE user_id = ? AND registry_id = ? AND session_id = ? AND action = ? AND status = \'approved\' LIMIT 1'
     ).get(userId, registryId, input.sessionId, input.action) as ApprovalRow | undefined;
     if (existing) {
@@ -350,6 +359,7 @@ export function createOmdaWorkerApproval(
       id: randomUUID(),
       user_id: userId,
       registry_id: registryId,
+      assignment_id: assignment.id,
       worker_id: worker.workerId,
       session_id: input.sessionId,
       action: input.action,
@@ -363,9 +373,9 @@ export function createOmdaWorkerApproval(
       expired_at: null,
     };
     db.prepare(
-      'INSERT INTO omda_worker_approvals (id, user_id, registry_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at) ' +
-      'VALUES (?, ?, ?, ?, ?, ?, \'approved\', 1, ?, ?, ?, NULL, NULL, NULL)'
-    ).run(row.id, userId, registryId, worker.workerId, input.sessionId, input.action, nowIso, nowIso, expiresAt);
+      'INSERT INTO omda_worker_approvals (id, user_id, registry_id, assignment_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at) ' +
+      'VALUES (?, ?, ?, ?, ?, ?, ?, \'approved\', 1, ?, ?, ?, NULL, NULL, NULL)'
+    ).run(row.id, userId, registryId, assignment.id, worker.workerId, input.sessionId, input.action, nowIso, nowIso, expiresAt);
     appendEvent(db, row, 'approved', nowIso);
     result = { row, created: true };
   });
@@ -383,7 +393,7 @@ export function listOmdaWorkerApprovals(db: Db, userId: number, registryId: stri
   const worker = getOwnedWorker(db, userId, registryId, false);
   runTransaction(db, () => expireOverdueApprovals(db, userId, now, registryId));
   const rows = db.prepare(
-    'SELECT id, user_id, registry_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
+    'SELECT id, user_id, registry_id, assignment_id, worker_id, session_id, action, status, revision, created_at, updated_at, expires_at, consumed_at, revoked_at, expired_at ' +
     'FROM omda_worker_approvals WHERE user_id = ? AND registry_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?'
   ).all(userId, registryId, MAX_RETAINED_OMDA_APPROVALS_PER_USER + 1) as ApprovalRow[];
   if (rows.length > MAX_RETAINED_OMDA_APPROVALS_PER_USER) {
@@ -452,6 +462,12 @@ export function consumeOmdaWorkerApproval(
     const row = getApprovalRow(db, principal.userId, principal.registryId, input.approvalId);
     if (row.worker_id !== principal.workerId || row.session_id !== sessionId) {
       throw new TaskSessionError(404, 'worker_approval_not_found', 'Worker approval not found');
+    }
+    const currentAssignment = db.prepare(
+      'SELECT id FROM omda_worker_session_assignments WHERE user_id = ? AND registry_id = ? AND session_id = ? AND status = \'active\''
+    ).get(principal.userId, principal.registryId, sessionId) as { id: string } | undefined;
+    if (!currentAssignment || currentAssignment.id !== row.assignment_id) {
+      throw new TaskSessionError(409, 'worker_approval_assignment_changed', 'The approval was bound to a previous assignment and is no longer usable');
     }
     assertValidApproval(db, row);
     if (row.status !== 'approved') {
