@@ -1,7 +1,45 @@
 {
-  "generatedAt": "2026-11-29T14:25:29.494Z",
+  "generatedAt": "2026-11-30T17:11:50.329Z",
   "source": "Himalayas public API",
   "jobs": [
+    {
+      "id": "himalayas:https://himalayas.app/companies/rise-data-labs/jobs/retail-operations-ai-training-specialist-task-creation-model-evaluation-con",
+      "company": "Rise Data Labs",
+      "role": "Retail Operations AI Training Specialist — Task Creation & Model Evaluation (Con",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/rise-data-labs/jobs/retail-operations-ai-training-specialist-task-creation-model-evaluation-con?utm_source=api",
+      "description": " About this opportunity.  \n About  Rise Data Labs   Rise Data Labs  is a leading AI training and data annotation company that specializes in creating high-quality training data for artificial intelligence systems. We work with top AI companies and research institutions to improve machine learning models through expert human annotation and validation. Our team of domain specialists, subject matter experts, and quality assurance professionals work across various fields including retail operations, merchandising, and store management. We pride ourselves on our attention to detail, domain expertise, and commitment to delivering accurate, high-quality training data. \n  Job Overview As a Retail Operations AI Training Specialist at  Rise Data Labs , you will play a crucial role in training and enhancing AI models specifically tailored for the retail domain. This role centers on benchmark task creation and evaluation: you'll author realistic, economically valuable retail tasks and rubrics based on your own professional experience, then grade AI-generated deliverables against them. \n  What You'll Do \n  \n  Create realistic task scenarios based on your professional experience — e.g., writing an operations report, reviewing a merchandising plan, drafting client- or customer-facing communication, or handling a specialized professional task  \n  Write clear rubrics for what a correct, professional-quality deliverable looks like  \n  Grade AI-generated deliverables (often PDFs, Word documents, or short reports) against your rubric  \n  Join calibration sessions with other evaluators to align scoring standards across the benchmark  \n \n  Preferred Qualifications \n  \n  Prior hands-on experience in retail operations, store or district management, merchandising, or a licensed retail specialty (e.g., pharmacy)  \n  Comfort writing and reviewing operational or client-facing documents  \n  Prior experience with AI model training, evaluation, or benchmark development is a plus  \n \n  What We Offer At  Rise Data Labs , we value our contributors and strive to create a supportive, flexible working environment. We offer opportunities for professional development in the AI field and the chance to work on innovative projects that directly shape the future of AI in retail work. \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-11-30",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/rise-data-labs/jobs/retail-operations-ai-training-specialist-task-creation-model-evaluation-con?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/rise-data-labs/jobs/quickbooks-expert-with-sales-operations-experience",
+      "company": "Rise Data Labs",
+      "role": "QuickBooks Expert with Sales Operations Experience",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/rise-data-labs/jobs/quickbooks-expert-with-sales-operations-experience?utm_source=api",
+      "description": " About this opportunity.  \n   Rise Data Labs  is seeking experienced QuickBooks professionals with strong sales operations, revenue, or commercial experience for a short-term AI training and evaluation project.    \n We’re looking for professionals with 3+ years of substantial, hands-on QuickBooks experience and 5+ years of professional sales, sales operations, revenue, account management, or related commercial experience who can apply their real-world expertise to realistic business workflows.  \n \n What You'll Do \n  \n Apply your QuickBooks and commercial expertise to realistic professional tasks. \n Help translate real-world workflows into structured work for AI training and evaluation. \n Review outputs for accuracy, completeness, and professional quality. \n Identify workflow issues, inconsistencies, or gaps and provide clear feedback. \n Iterate based on project guidelines and reviewer feedback. \n  \n Specific workflows, tools, and training will be provided to selected experts. \n Who You Are \n We’re looking for professionals who: \n  \n Have 3+ years of substantial, hands-on QuickBooks experience \n Have 5+ years of experience in sales, sales operations, revenue operations, account management, business development, or related commercial work \n Have personally used QuickBooks in customer, revenue, invoicing, payment, sales tracking, or related workflows \n Can clearly explain how those workflows operate in practice \n Bring strong analytical judgment and attention to detail \n Are comfortable documenting processes and working from detailed project requirements \n Are available to start immediately \n Can commit 30–40 hours per week for approximately two weeks \n  \n Relevant backgrounds may include Sales Operations, Revenue Operations, Account Management, Business Development, Commercial Operations, Sales Management, or small-business leadership. \n \n QuickBooks ProAdvisor or other QuickBooks certifications are a plus. Prior AI training, evaluation, task creation, annotation, or similar experience is also a plus. \n  Project Details  \n  - Rate: $150/hour  \n  - Start: Immediate  \n  - Duration: Approximately two weeks  \n  - Availability: Ideally 40 hours/week; minimum 30  \n  - Location: Remote  \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-11-30",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/rise-data-labs/jobs/quickbooks-expert-with-sales-operations-experience?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
     {
       "id": "himalayas:https://himalayas.app/companies/clera/jobs/data-operations-associate-expert-talent-pool-431320612",
       "company": "Clera",
@@ -22,38 +60,19 @@
       "eligibility": "Country filter only; verify employer requirements before applying."
     },
     {
-      "id": "himalayas:https://himalayas.app/companies/clera/jobs/expert-talent-pool-data-operations-expert-5-years-8810923038",
-      "company": "Clera",
-      "role": "Expert Talent Pool, Data Operations (Expert, 5+ Years)",
+      "id": "himalayas:https://himalayas.app/companies/rise-data-labs/jobs/finance-expert-ai-training-evaluation",
+      "company": "Rise Data Labs",
+      "role": "Finance Expert — AI Training & Evaluation",
       "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/clera/jobs/expert-talent-pool-data-operations-expert-5-years-8810923038?utm_source=api",
-      "description": " About the Role  Join a flexible expert network supporting data operations projects for frontier AI labs. You will help ensure the datasets used to train and evaluate AI models are reliable, well-curated, and fit for purpose, working directly with project teams when a suitable project becomes available.  What You'll Do  \n  Lead data sourcing and collection programs by writing specifications, setting acceptance criteria, and tracking yield and quality.  \n  Manage media capture and document contributions at scale, then curate and validate the resulting datasets.  \n  Design or validate synthetic data generation pipelines and checks to determine which data to retain.  \n  Review annotations, resolve disagreements, and run calibration and audit rounds with annotator teams.  \n  Write and maintain labelling guidelines, identifying gaps and updating them as edge cases emerge.  \n  Coach reviewers and annotators, and share agreement, error, and other quality metrics with project teams.  \n  What We're Looking For  \n  At least 5 years of experience in data operations, annotation QA, data quality, dataset management, or a relevant domain with hands-on human-data work.  \n  Experience leading or reviewing others' work, such as as a QA lead, guideline owner, adjudicator, team lead, or data project manager.  \n  Experience running data sourcing or collection programs, setting acceptance criteria, and monitoring yield and quality.  \n  Hands-on experience writing and maintaining labelling guidelines and running annotation reviews, calibration, or audits.  \n  Familiarity with tools such as Label Studio, Labelbox, CVAT, Scale, Remotasks, or Appen, plus spreadsheets or SQL for quality analysis.  \n  Clear written communication, with experience explaining data quality issues and solutions; synthetic data, media capture, document contribution, or large-scale dataset curation experience is useful.  \n  Compensation &amp; Benefits  $45 to $90 per hour, depending on project, field, and level. Payment is for hours worked.  Location  Fully remote. Projects may run from one week to several months.  Originally posted on  Himalayas  ",
+      "sourceUrl": "https://himalayas.app/companies/rise-data-labs/jobs/finance-expert-ai-training-evaluation?utm_source=api",
+      "description": " About this opportunity.  \n  Rise Data Labs  is seeking experienced finance professionals for a short-term AI training and evaluation project. \n We're looking for professionals with strong real-world finance expertise who can apply their knowledge and judgment to develop challenging finance tasks, evaluate AI-generated work, and establish clear criteria for high-quality responses. \n What You'll Do \n You'll use your finance expertise to help evaluate and improve advanced AI systems on complex, realistic financial work. \n \n Develop sophisticated finance-related prompts and tasks grounded in real-world professional work. \n Test and evaluate AI-generated work for accuracy, reasoning, completeness, and professional quality. \n Develop clear evaluation rubrics and scoring criteria, identifying meaningful errors and gaps. \n Research and provide reliable supporting sources or reference materials as needed. \n Refine your work based on testing, feedback, and project guidelines. \n Specific methodologies, tools, and training will be provided to selected experts. \n \n Who You Are \n We're looking for finance professionals with experience in areas such as investment banking, private equity, investment research, asset management, financial modeling and valuation, corporate finance/FP&amp;A, accounting, or related analytical fields. \n Strong candidates bring solid financial expertise, analytical judgment, and attention to detail. Prior AI training or evaluation experience is helpful, but not required. \n Project Details \n \n Rate: $50–$100 USD/hour \n Start Date: Immediately \n Availability: Ideally 40 hours per week for two weeks; minimum 20 hours per week \n \n Selected candidates will complete project-specific onboarding and training before beginning work \n  Originally posted on  Himalayas  ",
       "source": "Himalayas",
-      "published": "2026-11-27",
+      "published": "2026-11-30",
       "remote": true,
       "sourceChecked": true,
       "applicationChannel": {
         "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/clera/jobs/expert-talent-pool-data-operations-expert-5-years-8810923038?utm_source=api",
-        "verified": false,
-        "evidence": "job_ad"
-      },
-      "eligibility": "Country filter only; verify employer requirements before applying."
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/military-operations-expert-1860650404",
-      "company": "micro1",
-      "role": "Military Operations Expert",
-      "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/military-operations-expert-1860650404?utm_source=api",
-      "description": " Role Title: Military Operations Expert  Role Type: Contractor  Location: Remote  About the Role   micro1  is seeking current or former military professionals with firsthand operational experience to contribute to an AI development project focused on military operations, tactical decision-making, and international humanitarian law. You'll evaluate AI-generated military scenarios, identify inaccuracies, and provide expert feedback to improve AI reasoning and reliability.  Scope of Work  \n Evaluate AI-generated military scenarios for operational realism, tactical accuracy, and sound decision-making. \n Review military planning, combat operations, targeting, and weapons employment scenarios. \n Assess the application of Rules of Engagement (ROE), Law of Armed Conflict (LOAC), and operational constraints. \n Identify inaccuracies and provide clear, structured written feedback. \n  Qualifications  \n Military operational experience in areas such as infantry, Special Operations Forces, combat aviation, artillery, targeting, air defense, naval operations, or military intelligence. \n Strong understanding of military operations, tactical planning, and operational decision-making. \n Ability to assess complex scenarios and communicate findings clearly in writing. \n Combat deployments, operational command, weapons specialization, or military instructional experience are highly desirable. \n Familiarity with ROE, LOAC, or international humanitarian law is a plus. \n   Learn More About Our Government &amp; Defense Work  At  micro1 , we work with government and defense experts to evaluate how advanced AI models perform on real-world tasks.  Our MissionReport benchmark assesses AI-generated military and government reports, highlighting the importance of expert judgment, accuracy, and operational understanding.  Learn more:   Originally posted on  Himalayas  ",
-      "source": "Himalayas",
-      "published": "2026-11-25",
-      "remote": true,
-      "sourceChecked": true,
-      "applicationChannel": {
-        "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/military-operations-expert-1860650404?utm_source=api",
+        "sourceUrl": "https://himalayas.app/companies/rise-data-labs/jobs/finance-expert-ai-training-evaluation?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
