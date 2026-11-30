@@ -74,12 +74,16 @@ function readArtifact(row: ExecutionRow) {
   ) {
     throw new TaskSessionError(409, 'worker_execution_artifact_invalid', 'Task preparation artifact failed integrity verification');
   }
-  let artifact: Record<string, unknown>;
+  let parsed: unknown;
   try {
-    artifact = JSON.parse(row.artifact_json) as Record<string, unknown>;
+    parsed = JSON.parse(row.artifact_json) as unknown;
   } catch {
     throw new TaskSessionError(409, 'worker_execution_artifact_invalid', 'Task preparation artifact is not valid JSON');
   }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new TaskSessionError(409, 'worker_execution_artifact_invalid', 'Task preparation artifact must be a JSON object');
+  }
+  const artifact = parsed as Record<string, unknown>;
   if (artifact.executionId !== row.id || artifact.kind !== 'omda.task-preparation') {
     throw new TaskSessionError(409, 'worker_execution_artifact_invalid', 'Task preparation artifact identity does not match its execution record');
   }
