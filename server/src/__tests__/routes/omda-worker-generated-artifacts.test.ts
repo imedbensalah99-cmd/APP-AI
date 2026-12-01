@@ -113,7 +113,7 @@ describe('OMDA approved generated artifacts', () => {
     await assign(worker.worker.id, sessionId);
     const lease = await claim(worker.workerToken, sessionId);
     const approvalId = await createApproval(worker.worker.id, sessionId);
-    const content = JSON.stringify({ title: 'OMDA report', items: [1, 2, 3] }, null, 2);
+    const content = JSON.stringify({ title: 'OMDA report', items: [1, 2, 3], payload: 'x'.repeat(4_096) }, null, 2);
 
     const consumed = await request(
       'POST',
