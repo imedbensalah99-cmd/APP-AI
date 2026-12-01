@@ -8,10 +8,12 @@ import {
   createOmdaWorkerApproval,
   createOmdaWorker,
   exportOmdaWorkerExecution,
+  exportOmdaWorkerGeneratedArtifact,
   listOmdaTaskSessions,
   listOmdaWorkerAssignments,
   listOmdaWorkerApprovals,
   listOmdaWorkerExecutions,
+  listOmdaWorkerGeneratedArtifacts,
   listOmdaWorkers,
   revokeOmdaWorkerAssignment,
   revokeOmdaWorkerApproval,
@@ -49,6 +51,7 @@ export default function WorkerConsolePage() {
   const [actionError, setActionError] = useState('')
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [downloadBusyId, setDownloadBusyId] = useState('')
+  const [generatedDownloadBusyId, setGeneratedDownloadBusyId] = useState('')
 
   const workersQuery = useQuery({
     queryKey: ['omda-workers'],
@@ -71,6 +74,11 @@ export default function WorkerConsolePage() {
   const executionsQuery = useQuery({
     queryKey: ['omda-worker-executions', selectedWorkerId],
     queryFn: () => listOmdaWorkerExecutions(selectedWorkerId),
+    enabled: Boolean(selectedWorkerId),
+  })
+  const generatedArtifactsQuery = useQuery({
+    queryKey: ['omda-worker-generated-artifacts', selectedWorkerId],
+    queryFn: () => listOmdaWorkerGeneratedArtifacts(selectedWorkerId),
     enabled: Boolean(selectedWorkerId),
   })
 
@@ -105,6 +113,7 @@ export default function WorkerConsolePage() {
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-assignments', selectedWorkerId] })
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-approvals', selectedWorkerId] })
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-executions', selectedWorkerId] })
+      void queryClient.invalidateQueries({ queryKey: ['omda-worker-generated-artifacts', selectedWorkerId] })
     }
   }
 
@@ -220,6 +229,29 @@ export default function WorkerConsolePage() {
       setActionError(error instanceof Error ? error.message : 'Unable to download task preparation artifact')
     } finally {
       setDownloadBusyId('')
+    }
+  }
+
+  async function downloadGeneratedArtifact(artifactId: string) {
+    if (!selectedWorkerId) return
+    setGeneratedDownloadBusyId(artifactId)
+    setActionError('')
+    try {
+      const result = await exportOmdaWorkerGeneratedArtifact(selectedWorkerId, artifactId)
+      if (!result.verification.valid) throw new Error('Generated file failed integrity verification')
+      const blob = new Blob([result.artifact.content], { type: result.artifact.mimeType })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.artifact.fileName
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to download generated file')
+    } finally {
+      setGeneratedDownloadBusyId('')
     }
   }
 
@@ -649,13 +681,73 @@ export default function WorkerConsolePage() {
         )}
       </section>
 
+      <section className="rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-semibold">Generated files</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Approved local TXT, Markdown and JSON files. Downloads are integrity-checked; HTML, scripts and binary files are not accepted.
+            </p>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {generatedArtifactsQuery.data?.items.length ?? 0} recent / {generatedArtifactsQuery.data?.maxRetainedArtifacts ?? 200} retained limit
+          </span>
+        </div>
+        {!selectedWorker ? (
+          <p className="py-5 text-sm text-muted-foreground">Select a worker first.</p>
+        ) : generatedArtifactsQuery.isLoading ? (
+          <p className="py-5 text-sm text-muted-foreground">Loading generated files…</p>
+        ) : generatedArtifactsQuery.isError ? (
+          <p role="alert" className="py-4 text-sm text-destructive">Unable to load generated files.</p>
+        ) : (generatedArtifactsQuery.data?.items.length ?? 0) === 0 ? (
+          <p className="py-5 text-sm text-muted-foreground">No generated files have been created by this worker.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {generatedArtifactsQuery.data!.items.map(item => {
+              const artifact = item.artifact
+              return (
+                <div key={artifact.id} className="rounded-xl border p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-all text-sm font-medium">{artifact.fileName}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {artifact.format.toUpperCase()} · {artifact.contentBytes} bytes · {formatDate(artifact.createdAt)}
+                      </p>
+                      <p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">SHA-256: {artifact.contentSha256}</p>
+                    </div>
+                    <StatusPill status={item.verification.valid ? artifact.status : 'invalid'} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                      {item.verification.valid
+                        ? <CheckCircle2 className="size-3 text-emerald-600" />
+                        : <CircleAlert className="size-3 text-destructive" />}
+                      {item.verification.valid ? 'File integrity valid' : 'File integrity invalid'}
+                    </span>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      disabled={!item.verification.valid || generatedDownloadBusyId === artifact.id}
+                      onClick={() => void downloadGeneratedArtifact(artifact.id)}
+                    >
+                      <FileDown className="size-3" />
+                      {generatedDownloadBusyId === artifact.id ? 'Preparing…' : 'Download file'}
+                    </Button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
       <section className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-4">
         <div className="flex items-start gap-2">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-sky-300" />
           <div>
             <h2 className="text-sm font-semibold">Safety boundary</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              This console manages credentials, task assignments and one-time internal approvals only. Consuming an approval records authorization but does not launch agents, execute commands, call model providers, publish content, send email, or submit applications. Worker credentials are never saved in browser storage.
+              This console manages credentials, task assignments and one-time approvals. The local artifact handler can create bounded TXT, Markdown or JSON downloads only after an artifact.generate approval; it does not launch agents, execute shell commands, call model providers, publish content, send email, or submit applications. Worker credentials are never saved in browser storage.
             </p>
           </div>
         </div>

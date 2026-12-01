@@ -52,6 +52,7 @@ import * as omdaWorkerRegistry from '../migrations/20261127_000001_omda_worker_r
 import * as omdaWorkerSessionAssignments from '../migrations/20261128_000001_omda_worker_session_assignments.js';
 import * as omdaWorkerApprovals from '../migrations/20261130_000001_omda_worker_approvals.js';
 import * as omdaWorkerExecutions from '../migrations/20261130_000002_omda_worker_executions.js';
+import * as omdaWorkerGeneratedArtifacts from '../migrations/20261201_000001_omda_worker_generated_artifacts.js';
 
 export interface MigrationModule {
   up(db: Db): void;
@@ -116,6 +117,7 @@ export const OMDA_WORKER_REGISTRY_FILENAME = '20261127_000001_omda_worker_regist
 export const OMDA_WORKER_SESSION_ASSIGNMENTS_FILENAME = '20261128_000001_omda_worker_session_assignments.ts';
 export const OMDA_WORKER_APPROVALS_FILENAME = '20261130_000001_omda_worker_approvals.ts';
 export const OMDA_WORKER_EXECUTIONS_FILENAME = '20261130_000002_omda_worker_executions.ts';
+export const OMDA_WORKER_GENERATED_ARTIFACTS_FILENAME = '20261201_000001_omda_worker_generated_artifacts.ts';
 
 export const DEFAULT_MIGRATIONS: readonly DefaultMigration[] = [
   { filename: LEGACY_BASELINE_FILENAME, module: legacyBaseline },
@@ -171,4 +173,5 @@ export const DEFAULT_MIGRATIONS: readonly DefaultMigration[] = [
   { filename: OMDA_WORKER_SESSION_ASSIGNMENTS_FILENAME, module: omdaWorkerSessionAssignments },
   { filename: OMDA_WORKER_APPROVALS_FILENAME, module: omdaWorkerApprovals },
   { filename: OMDA_WORKER_EXECUTIONS_FILENAME, module: omdaWorkerExecutions },
+  { filename: OMDA_WORKER_GENERATED_ARTIFACTS_FILENAME, module: omdaWorkerGeneratedArtifacts },
 ];

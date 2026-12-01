@@ -6,7 +6,7 @@ import { TaskSessionError } from '../lib/omda-task-session-core.js';
 import { requireOmdaWorkerAuth } from '../middleware/omdaWorkerAuth.js';
 import type { OmdaWorkerPrincipal } from '../services/omda-workers.js';
 import { assertOmdaWorkerSessionAssignment } from '../services/omda-worker-assignments.js';
-import { OMDA_WORKER_APPROVAL_ACTIONS, consumeOmdaWorkerApproval, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
+import { consumeOmdaWorkerApproval, executeOmdaWorkerArtifactGeneration, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
 import {
   claimTaskSessionLease,
   getTaskSessionLease,
@@ -17,13 +17,23 @@ import {
 export const omdaWorkerRuntimeRouter = Router();
 const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const claimSchema = z.object({ ttlSeconds: z.number().int().min(30).max(300).optional() }).strict();
-const consumeApprovalSchema = z.object({
+const consumeApprovalBase = {
   approvalId: z.string().uuid(),
-  action: z.enum(OMDA_WORKER_APPROVAL_ACTIONS),
   leaseId: z.string().uuid(),
   leaseToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   leaseRevision: z.number().int().min(1).max(2_000),
-}).strict();
+};
+const consumeApprovalSchema = z.union([
+  z.object({ ...consumeApprovalBase, action: z.literal('task.prepare') }).strict(),
+  z.object({
+    ...consumeApprovalBase,
+    action: z.literal('artifact.generate'),
+    fileName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/),
+    format: z.enum(['txt', 'md', 'json']),
+    content: z.string().min(1).max(65_536),
+  }).strict(),
+  z.object({ ...consumeApprovalBase, action: z.enum(['website.preview', 'job.draft', 'email.draft']) }).strict(),
+]);
 const mutateSchema = z.object({
   leaseId: z.string().uuid(),
   leaseToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
@@ -52,8 +62,9 @@ function parseSessionId(req: Request, res: Response): string | null {
 
 function bodyWithinLimit(req: Request, res: Response): boolean {
   const bytes = Buffer.byteLength(JSON.stringify(req.body ?? {}), 'utf8');
-  if (bytes <= 2 * 1024) return true;
-  res.status(413).json({ error: { type: 'payload_too_large', message: 'Worker runtime request must not exceed 2 KiB' } });
+  const maxBytes = req.body?.action === 'artifact.generate' ? 280 * 1024 : 2 * 1024;
+  if (bytes <= maxBytes) return true;
+  res.status(413).json({ error: { type: 'payload_too_large', message: 'Worker runtime request exceeds its configured size limit' } });
   return false;
 }
 
@@ -155,7 +166,9 @@ omdaWorkerRuntimeRouter.post('/task-sessions/:id/approvals/consume', (req, res) 
     const db = getDb();
     const result = parsed.data.action === 'task.prepare'
       ? executeOmdaWorkerTaskPreparation(db, principal, id, parsed.data)
-      : consumeOmdaWorkerApproval(db, principal, id, parsed.data);
+      : parsed.data.action === 'artifact.generate'
+        ? executeOmdaWorkerArtifactGeneration(db, principal, id, parsed.data)
+        : consumeOmdaWorkerApproval(db, principal, id, parsed.data);
     res.json(result);
   } catch (error) { fail(res, error); }
 });

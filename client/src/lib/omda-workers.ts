@@ -217,3 +217,41 @@ export function exportOmdaWorkerExecution(id: string, executionId: string): Prom
     workerPath(id) + '/executions/' + encodeURIComponent(executionId) + '/export',
   )
 }
+
+export interface OmdaWorkerGeneratedArtifact {
+  id: string
+  workerId: string
+  sessionId: string
+  fileName: string
+  format: 'txt' | 'md' | 'json'
+  mimeType: string
+  contentSha256: string
+  contentBytes: number
+  status: 'succeeded'
+  createdAt: string
+  completedAt: string
+}
+
+export interface WorkerGeneratedArtifactsResponse {
+  workerId: string
+  items: Array<{
+    artifact: OmdaWorkerGeneratedArtifact
+    verification: { valid: boolean; contentSha256: string; contentBytes: number }
+  }>
+  maxRetainedArtifacts: number
+}
+
+export interface WorkerGeneratedArtifactExportResponse {
+  artifact: OmdaWorkerGeneratedArtifact & { content: string }
+  verification: { valid: boolean; contentSha256: string; contentBytes: number }
+}
+
+export function listOmdaWorkerGeneratedArtifacts(id: string): Promise<WorkerGeneratedArtifactsResponse> {
+  return apiFetch<WorkerGeneratedArtifactsResponse>(workerPath(id) + '/generated-artifacts')
+}
+
+export function exportOmdaWorkerGeneratedArtifact(id: string, artifactId: string): Promise<WorkerGeneratedArtifactExportResponse> {
+  return apiFetch<WorkerGeneratedArtifactExportResponse>(
+    workerPath(id) + '/generated-artifacts/' + encodeURIComponent(artifactId) + '/export',
+  )
+}

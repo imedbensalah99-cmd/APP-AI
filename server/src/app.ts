@@ -235,6 +235,9 @@ export function createApp(config?: Config) {
   );
   // Keep OMDA lifecycle payloads small before the shared 10 MB JSON parser.
   app.use('/api/omda/task-sessions', express.json({ limit: '8kb' }));
+  // The only larger worker payload is the bounded artifact.generate request. Its route
+  // applies a 280 KiB envelope cap and retains the 2 KiB cap for every other action.
+  app.use('/api/omda/worker/task-sessions', express.json({ limit: '280kb' }));
   app.use(['/api/omda/workers', '/api/omda/worker'], express.json({ limit: '2kb' }));
   app.use(express.json({ limit: '10mb' }));
   // Restrict the dedicated OMDA Agent profile across ALL API surfaces,
