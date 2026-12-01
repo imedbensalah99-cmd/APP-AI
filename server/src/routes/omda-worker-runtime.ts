@@ -6,7 +6,7 @@ import { TaskSessionError } from '../lib/omda-task-session-core.js';
 import { requireOmdaWorkerAuth } from '../middleware/omdaWorkerAuth.js';
 import type { OmdaWorkerPrincipal } from '../services/omda-workers.js';
 import { assertOmdaWorkerSessionAssignment } from '../services/omda-worker-assignments.js';
-import { OMDA_WORKER_APPROVAL_ACTIONS, consumeOmdaWorkerApproval, executeOmdaWorkerArtifactGeneration, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
+import { consumeOmdaWorkerApproval, executeOmdaWorkerArtifactGeneration, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
 import {
   claimTaskSessionLease,
   getTaskSessionLease,
