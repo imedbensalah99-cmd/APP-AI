@@ -40,4 +40,12 @@ describe('OMDA Worker Console safety and navigation contract', () => {
     expect(page).toContain('Download JSON')
     expect(page).toContain('They do not start the task or cause external side effects')
   })
+
+  it('exposes integrity-checked generated file downloads for the bounded artifact handler', () => {
+    expect(page).toContain('Generated files')
+    expect(page).toContain('listOmdaWorkerGeneratedArtifacts')
+    expect(page).toContain('exportOmdaWorkerGeneratedArtifact')
+    expect(page).toContain('Download file')
+    expect(page).toContain('HTML, scripts and binary files are not accepted')
+  })
 })
