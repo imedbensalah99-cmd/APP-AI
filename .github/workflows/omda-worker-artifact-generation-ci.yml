@@ -3,6 +3,7 @@ on:
   push:
     branches: [omda-artifact-generation-20261201]
     paths:
+      - 'server/src/app.ts'
       - 'server/src/db/migrate/defaults.ts'
       - 'server/src/db/migrations/20261201_000001_omda_worker_generated_artifacts.ts'
       - 'server/src/services/omda-worker-generated-artifacts.ts'
@@ -20,6 +21,7 @@ on:
   pull_request:
     branches: [omda-approved-task-preparation-20261130]
     paths:
+      - 'server/src/app.ts'
       - 'server/src/db/migrate/defaults.ts'
       - 'server/src/db/migrations/20261201_000001_omda_worker_generated_artifacts.ts'
       - 'server/src/services/omda-worker-generated-artifacts.ts'
