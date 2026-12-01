@@ -159,21 +159,21 @@ describe('OMDA approved local task preparation', () => {
     expect(total.count).toBe(1);
   });
 
-  it('does not create an artifact for an approval action without an implemented local handler', async () => {
-    const worker = await createWorker('non-executable-action-worker');
-    const sessionId = await createRunningSession('Other approved action');
+  it('does not create an artifact for an authorization-only action without a local handler', async () => {
+    const worker = await createWorker('authorization-only-worker');
+    const sessionId = await createRunningSession('Website preview authorization only');
     await assign(worker.worker.id, sessionId);
     const lease = await claim(worker.workerToken, sessionId);
     const approval = await request('POST', '/api/omda/workers/' + worker.worker.id + '/approvals', {
       sessionId,
-      action: 'artifact.generate',
+      action: 'website.preview',
       ttlSeconds: 120,
     });
     expect(approval.status).toBe(201);
     const consumed = await request(
       'POST',
       '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume',
-      { ...consumeBody(approval.body.approval.id, lease), action: 'artifact.generate' },
+      { ...consumeBody(approval.body.approval.id, lease), action: 'website.preview' },
       worker.workerToken,
     );
     expect(consumed.status).toBe(200);
