@@ -5,6 +5,11 @@ import { assertOmdaWorkerSessionAssignment } from './omda-worker-assignments.js'
 import { verifyTaskSessionLease } from './omda-task-session-leases.js';
 import { verifyOmdaWorker, type OmdaWorkerPrincipal } from './omda-workers.js';
 import { createOmdaTaskPreparationExecution, getOmdaWorkerExecutionByApproval } from './omda-worker-executions.js';
+import {
+  createOmdaWorkerGeneratedArtifact,
+  getOmdaWorkerGeneratedArtifactByApproval,
+  type OmdaWorkerGeneratedArtifactFormat,
+} from './omda-worker-generated-artifacts.js';
 
 export const OMDA_WORKER_APPROVAL_ACTIONS = [
   'task.prepare',
@@ -66,6 +71,12 @@ export interface ConsumeOmdaWorkerApprovalInput {
   leaseId: string;
   leaseToken: string;
   leaseRevision: number;
+}
+
+export interface ConsumeOmdaWorkerArtifactGenerationInput extends ConsumeOmdaWorkerApprovalInput {
+  fileName: string;
+  format: OmdaWorkerGeneratedArtifactFormat;
+  content: string;
 }
 
 function runTransaction<T>(db: Db, work: () => T): T {
@@ -455,6 +466,7 @@ type ApprovalConsumptionResult = {
   row?: ApprovalRow;
   error?: TaskSessionError;
   execution?: ReturnType<typeof createOmdaTaskPreparationExecution>;
+  generatedArtifact?: ReturnType<typeof createOmdaWorkerGeneratedArtifact>;
   replayed?: boolean;
 };
 
@@ -465,9 +477,19 @@ function consumeOmdaWorkerApprovalInternal(
   input: ConsumeOmdaWorkerApprovalInput,
   now: Date,
   prepareTask: boolean,
+  generatedArtifactInput?: Pick<ConsumeOmdaWorkerArtifactGenerationInput, 'fileName' | 'format' | 'content'>,
 ) {
   if (prepareTask && input.action !== 'task.prepare') {
-    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'The local executor currently supports task.prepare only');
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'The task preparation handler only supports task.prepare');
+  }
+  if (input.action === 'task.prepare' && !prepareTask) {
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'Use the task preparation handler for task.prepare');
+  }
+  if (input.action === 'artifact.generate' && !generatedArtifactInput) {
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'A bounded file payload is required for artifact.generate');
+  }
+  if (generatedArtifactInput && input.action !== 'artifact.generate') {
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'File generation payloads require artifact.generate approval');
   }
   let result: ApprovalConsumptionResult | undefined;
   runTransaction(db, () => {
@@ -495,6 +517,20 @@ function consumeOmdaWorkerApprovalInternal(
       const priorExecution = getOmdaWorkerExecutionByApproval(db, principal.userId, principal.registryId, row.id);
       if (priorExecution) {
         result = { row, execution: priorExecution, replayed: true };
+        return;
+      }
+    }
+    if (generatedArtifactInput && row.status === 'consumed' && row.action === 'artifact.generate') {
+      const priorArtifact = getOmdaWorkerGeneratedArtifactByApproval(db, principal.userId, principal.registryId, row.id);
+      if (priorArtifact) {
+        if (
+          priorArtifact.artifact.fileName !== generatedArtifactInput.fileName ||
+          priorArtifact.artifact.format !== generatedArtifactInput.format ||
+          priorArtifact.verification.contentSha256 !== digest(generatedArtifactInput.content)
+        ) {
+          throw new TaskSessionError(409, 'generated_artifact_replay_conflict', 'This approval already created a different artifact; use a new approval for new content');
+        }
+        result = { row, generatedArtifact: priorArtifact, replayed: true };
         return;
       }
     }
@@ -528,9 +564,22 @@ function consumeOmdaWorkerApprovalInternal(
           consumedAt: now.toISOString(),
         })
       : undefined;
+    const generatedArtifact = generatedArtifactInput
+      ? createOmdaWorkerGeneratedArtifact(db, {
+          principal,
+          sessionId,
+          approvalId: row.id,
+          assignmentId: row.assignment_id,
+          fileName: generatedArtifactInput.fileName,
+          format: generatedArtifactInput.format,
+          content: generatedArtifactInput.content,
+          createdAt: now.toISOString(),
+        })
+      : undefined;
     result = {
       row: { ...row, status: 'consumed', revision: 2, updated_at: now.toISOString(), consumed_at: now.toISOString() },
       execution,
+      generatedArtifact,
       replayed: false,
     };
   });
@@ -541,11 +590,18 @@ function consumeOmdaWorkerApprovalInternal(
     approval: publicApproval(result.row, now.getTime()),
     decision: 'approved_and_consumed' as const,
     executionStarted: false as const,
-    effect: result.execution ? 'internal_artifact_created' as const : 'none' as const,
+    effect: result.generatedArtifact
+      ? 'downloadable_artifact_created' as const
+      : result.execution ? 'internal_artifact_created' as const : 'none' as const,
     ...(result.execution ? {
       execution: result.execution.execution,
       verification: result.execution.verification,
       artifact: result.execution.artifact,
+      replayed: Boolean(result.replayed),
+    } : {}),
+    ...(result.generatedArtifact ? {
+      generatedArtifact: result.generatedArtifact.artifact,
+      generatedArtifactVerification: result.generatedArtifact.verification,
       replayed: Boolean(result.replayed),
     } : {}),
   };
@@ -569,4 +625,18 @@ export function executeOmdaWorkerTaskPreparation(
   now = new Date(),
 ) {
   return consumeOmdaWorkerApprovalInternal(db, principal, sessionId, input, now, true);
+}
+
+export function executeOmdaWorkerArtifactGeneration(
+  db: Db,
+  principal: OmdaWorkerPrincipal,
+  sessionId: string,
+  input: ConsumeOmdaWorkerArtifactGenerationInput,
+  now = new Date(),
+) {
+  return consumeOmdaWorkerApprovalInternal(db, principal, sessionId, input, now, false, {
+    fileName: input.fileName,
+    format: input.format,
+    content: input.content,
+  });
 }
