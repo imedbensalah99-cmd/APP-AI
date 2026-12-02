@@ -48,4 +48,13 @@ describe('OMDA Worker Console safety and navigation contract', () => {
     expect(page).toContain('Download file')
     expect(page).toContain('HTML, scripts and binary files are not accepted')
   })
+
+  it('exposes approval-gated static website previews with sandboxed frames and integrity-checked downloads', () => {
+    expect(page).toContain('Static website previews')
+    expect(page).toContain('exportOmdaWorkerSitePreview')
+    expect(page).toContain('srcDoc={previewDocument.html}')
+    expect(page).toContain('sandbox=""')
+    expect(page).toContain('Download HTML')
+    expect(page).toContain('scripts, forms and external requests are excluded')
+  })
 })
