@@ -223,7 +223,9 @@ describe('OMDA approved static website previews', () => {
     expect(() => downSitePreviews(getDb())).toThrow(/previews are retained/i);
 
     getDb().exec('DROP TRIGGER IF EXISTS trg_omda_worker_site_previews_no_update');
-    getDb().prepare('UPDATE omda_worker_site_previews SET html_content = ? WHERE id = ?').run('<html>tampered</html>', previewId);
+    const tamperedHtml = '<html>tampered</html>';
+    getDb().prepare('UPDATE omda_worker_site_previews SET html_content = ?, content_bytes = ? WHERE id = ?')
+      .run(tamperedHtml, Buffer.byteLength(tamperedHtml, 'utf8'), previewId);
     const tampered = await request('GET', '/api/omda/workers/' + worker.worker.id + '/site-previews/' + previewId + '/export');
     expect(tampered.status).toBe(409);
     expect(tampered.body.error.type).toBe('site_preview_integrity_invalid');

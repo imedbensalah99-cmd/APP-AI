@@ -108,18 +108,18 @@ describe('OMDA human approval gateway', () => {
     await assign(worker.worker.id, sessionId);
     const lease = await claim(worker.workerToken, sessionId);
     const created = await request('POST', '/api/omda/workers/' + worker.worker.id + '/approvals', {
-      sessionId, action: 'website.preview', ttlSeconds: 60,
+      sessionId, action: 'job.draft', ttlSeconds: 60,
     });
     expect(created.status).toBe(201);
     const approvalId = created.body.approval.id as string;
 
     const mismatch = await request('POST', '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume',
-      consumeBody(approvalId, 'job.draft', lease), worker.workerToken);
+      consumeBody(approvalId, 'email.draft', lease), worker.workerToken);
     expect(mismatch.status).toBe(403);
     expect(mismatch.body.error.type).toBe('worker_approval_action_mismatch');
 
     const consumed = await request('POST', '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume',
-      consumeBody(approvalId, 'website.preview', lease), worker.workerToken);
+      consumeBody(approvalId, 'job.draft', lease), worker.workerToken);
     expect(consumed.status).toBe(200);
     expect(consumed.body).toMatchObject({
       decision: 'approved_and_consumed',
@@ -128,7 +128,7 @@ describe('OMDA human approval gateway', () => {
       approval: { id: approvalId, status: 'consumed', revision: 2 },
     });
     const replay = await request('POST', '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume',
-      consumeBody(approvalId, 'website.preview', lease), worker.workerToken);
+      consumeBody(approvalId, 'job.draft', lease), worker.workerToken);
     expect(replay.status).toBe(409);
     expect(replay.body.error.type).toBe('worker_approval_not_active');
     const verified = await request('GET', '/api/omda/workers/' + worker.worker.id + '/approvals/' + approvalId + '/verify');
@@ -143,11 +143,11 @@ describe('OMDA human approval gateway', () => {
     await assign(second.worker.id, sessionId);
     const lease = await claim(first.workerToken, sessionId);
     const created = await request('POST', '/api/omda/workers/' + first.worker.id + '/approvals', {
-      sessionId, action: 'website.preview',
+      sessionId, action: 'job.draft',
     });
     expect(created.status).toBe(201);
     const denied = await request('POST', '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume',
-      consumeBody(created.body.approval.id, 'website.preview', lease), second.workerToken);
+      consumeBody(created.body.approval.id, 'job.draft', lease), second.workerToken);
     expect(denied.status).toBe(403);
     expect(denied.body.error.type).toBe('lease_worker_mismatch');
   });
@@ -256,11 +256,11 @@ describe('OMDA human approval gateway', () => {
     await assign(worker.worker.id, sessionId);
     const lease = await claim(worker.workerToken, sessionId);
     const created = await request('POST', '/api/omda/workers/' + worker.worker.id + '/approvals', {
-      sessionId, action: 'website.preview',
+      sessionId, action: 'job.draft',
     });
     expect(created.status).toBe(201);
     const path = '/api/omda/worker/task-sessions/' + sessionId + '/approvals/consume';
-    const body = consumeBody(created.body.approval.id, 'website.preview', lease);
+    const body = consumeBody(created.body.approval.id, 'job.draft', lease);
     const results = await Promise.all([
       request('POST', path, body, worker.workerToken),
       request('POST', path, body, worker.workerToken),
