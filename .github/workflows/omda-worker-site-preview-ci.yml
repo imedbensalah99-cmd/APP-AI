@@ -1,0 +1,55 @@
+name: OMDA Worker Static Website Preview
+on:
+  push:
+    branches: [omda-website-preview-20261202]
+    paths:
+      - 'server/src/db/migrate/defaults.ts'
+      - 'server/src/db/migrations/20261202_000001_omda_worker_site_previews.ts'
+      - 'server/src/services/omda-worker-site-previews.ts'
+      - 'server/src/services/omda-worker-approvals.ts'
+      - 'server/src/routes/omda-worker-runtime.ts'
+      - 'server/src/routes/omda-workers.ts'
+      - 'server/src/__tests__/routes/omda-worker-site-previews.test.ts'
+      - 'server/src/__tests__/routes/omda-worker-approvals.test.ts'
+      - 'client/src/lib/omda-workers.ts'
+      - 'client/src/pages/WorkerConsolePage.tsx'
+      - 'client/src/pages/WorkerConsolePage.test.ts'
+      - 'integrations/omda-worker-site-preview/**'
+      - '.github/workflows/omda-worker-site-preview-ci.yml'
+  pull_request:
+    branches: [omda-artifact-generation-20261201]
+    paths:
+      - 'server/src/db/migrate/defaults.ts'
+      - 'server/src/db/migrations/20261202_000001_omda_worker_site_previews.ts'
+      - 'server/src/services/omda-worker-site-previews.ts'
+      - 'server/src/services/omda-worker-approvals.ts'
+      - 'server/src/routes/omda-worker-runtime.ts'
+      - 'server/src/routes/omda-workers.ts'
+      - 'server/src/__tests__/routes/omda-worker-site-previews.test.ts'
+      - 'server/src/__tests__/routes/omda-worker-approvals.test.ts'
+      - 'client/src/lib/omda-workers.ts'
+      - 'client/src/pages/WorkerConsolePage.tsx'
+      - 'client/src/pages/WorkerConsolePage.test.ts'
+      - 'integrations/omda-worker-site-preview/**'
+      - '.github/workflows/omda-worker-site-preview-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Site preview, approval, worker and migration tests
+        run: npm run test -w server -- src/__tests__/routes/omda-worker-site-previews.test.ts src/__tests__/routes/omda-worker-generated-artifacts.test.ts src/__tests__/routes/omda-worker-approvals.test.ts src/__tests__/routes/omda-worker-assignments.test.ts src/__tests__/routes/omda-workers.test.ts src/__tests__/routes/omda-task-sessions.test.ts src/__tests__/db/migrate/roundtrip.test.ts
+      - name: Server TypeScript build
+        run: npm run build -w server
+      - name: Client tests and translation consistency
+        run: npm run test -w client
+      - name: Client TypeScript and production build
+        run: npm run build -w client

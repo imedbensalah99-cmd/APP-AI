@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, CircleAlert, Copy, FileDown, KeyRound, Link2, Plus, RefreshCw, ShieldCheck, ShieldX, Unlink, X } from 'lucide-react'
+import { CheckCircle2, CircleAlert, Copy, Eye, FileDown, KeyRound, Link2, Plus, RefreshCw, ShieldCheck, ShieldX, Unlink, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/page-header'
 import {
@@ -9,11 +9,13 @@ import {
   createOmdaWorker,
   exportOmdaWorkerExecution,
   exportOmdaWorkerGeneratedArtifact,
+  exportOmdaWorkerSitePreview,
   listOmdaTaskSessions,
   listOmdaWorkerAssignments,
   listOmdaWorkerApprovals,
   listOmdaWorkerExecutions,
   listOmdaWorkerGeneratedArtifacts,
+  listOmdaWorkerSitePreviews,
   listOmdaWorkers,
   revokeOmdaWorkerAssignment,
   revokeOmdaWorkerApproval,
@@ -52,6 +54,8 @@ export default function WorkerConsolePage() {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [downloadBusyId, setDownloadBusyId] = useState('')
   const [generatedDownloadBusyId, setGeneratedDownloadBusyId] = useState('')
+  const [sitePreviewBusyId, setSitePreviewBusyId] = useState('')
+  const [previewDocument, setPreviewDocument] = useState<{ id: string; title: string; html: string } | null>(null)
 
   const workersQuery = useQuery({
     queryKey: ['omda-workers'],
@@ -79,6 +83,11 @@ export default function WorkerConsolePage() {
   const generatedArtifactsQuery = useQuery({
     queryKey: ['omda-worker-generated-artifacts', selectedWorkerId],
     queryFn: () => listOmdaWorkerGeneratedArtifacts(selectedWorkerId),
+    enabled: Boolean(selectedWorkerId),
+  })
+  const sitePreviewsQuery = useQuery({
+    queryKey: ['omda-worker-site-previews', selectedWorkerId],
+    queryFn: () => listOmdaWorkerSitePreviews(selectedWorkerId),
     enabled: Boolean(selectedWorkerId),
   })
 
@@ -114,6 +123,7 @@ export default function WorkerConsolePage() {
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-approvals', selectedWorkerId] })
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-executions', selectedWorkerId] })
       void queryClient.invalidateQueries({ queryKey: ['omda-worker-generated-artifacts', selectedWorkerId] })
+      void queryClient.invalidateQueries({ queryKey: ['omda-worker-site-previews', selectedWorkerId] })
     }
   }
 
@@ -252,6 +262,44 @@ export default function WorkerConsolePage() {
       setActionError(error instanceof Error ? error.message : 'Unable to download generated file')
     } finally {
       setGeneratedDownloadBusyId('')
+    }
+  }
+
+  async function openSitePreview(previewId: string) {
+    if (!selectedWorkerId) return
+    setSitePreviewBusyId(previewId)
+    setActionError('')
+    try {
+      const result = await exportOmdaWorkerSitePreview(selectedWorkerId, previewId)
+      if (!result.verification.valid) throw new Error('Site preview failed integrity verification')
+      setPreviewDocument({ id: previewId, title: result.preview.title, html: result.preview.html })
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to open site preview')
+    } finally {
+      setSitePreviewBusyId('')
+    }
+  }
+
+  async function downloadSitePreview(previewId: string) {
+    if (!selectedWorkerId) return
+    setSitePreviewBusyId(previewId)
+    setActionError('')
+    try {
+      const result = await exportOmdaWorkerSitePreview(selectedWorkerId, previewId)
+      if (!result.verification.valid) throw new Error('Site preview failed integrity verification')
+      const blob = new Blob([result.preview.html], { type: 'text/html;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.preview.fileName
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to download site preview')
+    } finally {
+      setSitePreviewBusyId('')
     }
   }
 
@@ -741,13 +789,99 @@ export default function WorkerConsolePage() {
         )}
       </section>
 
+      <section className="rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-semibold">Static website previews</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Approval-gated, locally rendered HTML. Preview frames are sandboxed; scripts, forms and external requests are excluded.
+            </p>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {sitePreviewsQuery.data?.items.length ?? 0} recent / {sitePreviewsQuery.data?.maxRetainedPreviews ?? 40} retained limit
+          </span>
+        </div>
+        {previewDocument && (
+          <div className="mt-3 rounded-xl border p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="truncate text-sm font-medium">{previewDocument.title}</p>
+              <Button size="xs" variant="outline" onClick={() => setPreviewDocument(null)}>
+                <X className="size-3" /> Close preview
+              </Button>
+            </div>
+            <iframe
+              title={'Static preview: ' + previewDocument.title}
+              srcDoc={previewDocument.html}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              className="h-[520px] w-full rounded-lg border bg-white"
+            />
+          </div>
+        )}
+        {!selectedWorker ? (
+          <p className="py-5 text-sm text-muted-foreground">Select a worker first.</p>
+        ) : sitePreviewsQuery.isLoading ? (
+          <p className="py-5 text-sm text-muted-foreground">Loading static previews…</p>
+        ) : sitePreviewsQuery.isError ? (
+          <p role="alert" className="py-4 text-sm text-destructive">Unable to load static site previews.</p>
+        ) : (sitePreviewsQuery.data?.items.length ?? 0) === 0 ? (
+          <p className="py-5 text-sm text-muted-foreground">No static website previews have been generated by this worker.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {sitePreviewsQuery.data!.items.map(item => {
+              const preview = item.preview
+              return (
+                <div key={preview.id} className="rounded-xl border p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-all text-sm font-medium">{preview.title}</p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {preview.language.toUpperCase()} · {preview.theme} · {preview.contentBytes} bytes · {formatDate(preview.createdAt)}
+                      </p>
+                      <p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">SHA-256: {preview.contentSha256}</p>
+                    </div>
+                    <StatusPill status={item.verification.valid ? preview.status : 'invalid'} />
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                      {item.verification.valid
+                        ? <CheckCircle2 className="size-3 text-emerald-600" />
+                        : <CircleAlert className="size-3 text-destructive" />}
+                      {item.verification.valid ? 'Preview integrity valid' : 'Preview integrity invalid'}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        disabled={!item.verification.valid || sitePreviewBusyId === preview.id}
+                        onClick={() => void openSitePreview(preview.id)}
+                      >
+                        <Eye className="size-3" /> {sitePreviewBusyId === preview.id ? 'Loading…' : 'Preview'}
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        disabled={!item.verification.valid || sitePreviewBusyId === preview.id}
+                        onClick={() => void downloadSitePreview(preview.id)}
+                      >
+                        <FileDown className="size-3" /> Download HTML
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
       <section className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-4">
         <div className="flex items-start gap-2">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-sky-300" />
           <div>
             <h2 className="text-sm font-semibold">Safety boundary</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              This console manages credentials, task assignments and one-time approvals. The local artifact handler can create bounded TXT, Markdown or JSON downloads only after an artifact.generate approval; it does not launch agents, execute shell commands, call model providers, publish content, send email, or submit applications. Worker credentials are never saved in browser storage.
+              This console manages credentials, task assignments and one-time approvals. The local artifact handler can create bounded TXT, Markdown or JSON downloads, and the website.preview handler can create static HTML from a strict text-only site definition after a separate approval. Preview frames are sandboxed and do not execute scripts or make external requests; neither handler launches agents, executes shell commands, calls model providers, publishes content, sends email, or submits applications. Worker credentials are never saved in browser storage.
             </p>
           </div>
         </div>

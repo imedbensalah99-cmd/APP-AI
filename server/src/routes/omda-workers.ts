@@ -19,6 +19,7 @@ import {
 } from '../services/omda-workers.js';
 import { exportOmdaWorkerExecution, listOmdaWorkerExecutions } from '../services/omda-worker-executions.js';
 import { exportOmdaWorkerGeneratedArtifact, listOmdaWorkerGeneratedArtifacts } from '../services/omda-worker-generated-artifacts.js';
+import { exportOmdaWorkerSitePreview, listOmdaWorkerSitePreviews } from '../services/omda-worker-site-previews.js';
 import {
   OMDA_WORKER_APPROVAL_ACTIONS,
   createOmdaWorkerApproval,
@@ -64,6 +65,15 @@ function parseGeneratedArtifactId(req: Request, res: Response): string | null {
   const id = String(req.params.artifactId ?? '');
   if (!REGISTRY_ID_RE.test(id)) {
     res.status(400).json({ error: { type: 'invalid_request', message: 'Invalid generated artifact ID' } });
+    return null;
+  }
+  return id;
+}
+
+function parseSitePreviewId(req: Request, res: Response): string | null {
+  const id = String(req.params.previewId ?? '');
+  if (!REGISTRY_ID_RE.test(id)) {
+    res.status(400).json({ error: { type: 'invalid_request', message: 'Invalid site preview ID' } });
     return null;
   }
   return id;
@@ -288,6 +298,29 @@ omdaWorkersRouter.get('/:id/generated-artifacts/:artifactId/export', (req, res) 
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', 'sandbox; default-src \'none\'');
+    res.status(200).json(bundle);
+  } catch (error) { fail(res, error); }
+});
+
+omdaWorkersRouter.get('/:id/site-previews', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  if (!id) return;
+  try { res.json(listOmdaWorkerSitePreviews(getDb(), owner, id)); } catch (error) { fail(res, error); }
+});
+
+omdaWorkersRouter.get('/:id/site-previews/:previewId/export', (req, res) => {
+  const owner = ownerId(req);
+  if (!owner) { res.status(401).json({ error: { type: 'authentication_error', message: 'Authentication required' } }); return; }
+  const id = parseRegistryId(req, res);
+  const previewId = parseSitePreviewId(req, res);
+  if (!id || !previewId) return;
+  try {
+    const bundle = exportOmdaWorkerSitePreview(getDb(), owner, id, previewId);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Security-Policy', 'sandbox; default-src \'none\'');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.status(200).json(bundle);
   } catch (error) { fail(res, error); }
 });

@@ -255,3 +255,44 @@ export function exportOmdaWorkerGeneratedArtifact(id: string, artifactId: string
     workerPath(id) + '/generated-artifacts/' + encodeURIComponent(artifactId) + '/export',
   )
 }
+
+
+export interface OmdaWorkerSitePreview {
+  id: string
+  workerId: string
+  sessionId: string
+  fileName: string
+  title: string
+  language: 'en' | 'ar'
+  theme: 'slate' | 'indigo' | 'emerald'
+  mimeType: string
+  contentSha256: string
+  contentBytes: number
+  status: 'succeeded'
+  createdAt: string
+  completedAt: string
+}
+
+export interface WorkerSitePreviewsResponse {
+  workerId: string
+  items: Array<{
+    preview: OmdaWorkerSitePreview
+    verification: { valid: boolean; contentSha256: string; contentBytes: number }
+  }>
+  maxRetainedPreviews: number
+}
+
+export interface WorkerSitePreviewExportResponse {
+  preview: OmdaWorkerSitePreview & { html: string }
+  verification: { valid: boolean; contentSha256: string; contentBytes: number }
+}
+
+export function listOmdaWorkerSitePreviews(id: string): Promise<WorkerSitePreviewsResponse> {
+  return apiFetch<WorkerSitePreviewsResponse>(workerPath(id) + '/site-previews')
+}
+
+export function exportOmdaWorkerSitePreview(id: string, previewId: string): Promise<WorkerSitePreviewExportResponse> {
+  return apiFetch<WorkerSitePreviewExportResponse>(
+    workerPath(id) + '/site-previews/' + encodeURIComponent(previewId) + '/export',
+  )
+}
