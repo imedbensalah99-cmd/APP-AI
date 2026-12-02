@@ -10,6 +10,12 @@ import {
   getOmdaWorkerGeneratedArtifactByApproval,
   type OmdaWorkerGeneratedArtifactFormat,
 } from './omda-worker-generated-artifacts.js';
+import {
+  createOmdaWorkerSitePreview,
+  getOmdaWorkerSitePreviewByApproval,
+  prepareOmdaWorkerSitePreview,
+  type OmdaWorkerSiteDefinition,
+} from './omda-worker-site-previews.js';
 
 export const OMDA_WORKER_APPROVAL_ACTIONS = [
   'task.prepare',
@@ -77,6 +83,10 @@ export interface ConsumeOmdaWorkerArtifactGenerationInput extends ConsumeOmdaWor
   fileName: string;
   format: OmdaWorkerGeneratedArtifactFormat;
   content: string;
+}
+
+export interface ConsumeOmdaWorkerSitePreviewInput extends ConsumeOmdaWorkerApprovalInput {
+  site: OmdaWorkerSiteDefinition;
 }
 
 function runTransaction<T>(db: Db, work: () => T): T {
@@ -467,6 +477,7 @@ type ApprovalConsumptionResult = {
   error?: TaskSessionError;
   execution?: ReturnType<typeof createOmdaTaskPreparationExecution>;
   generatedArtifact?: ReturnType<typeof createOmdaWorkerGeneratedArtifact>;
+  sitePreview?: ReturnType<typeof createOmdaWorkerSitePreview>;
   replayed?: boolean;
 };
 
@@ -478,6 +489,7 @@ function consumeOmdaWorkerApprovalInternal(
   now: Date,
   prepareTask: boolean,
   generatedArtifactInput?: Pick<ConsumeOmdaWorkerArtifactGenerationInput, 'fileName' | 'format' | 'content'>,
+  sitePreviewInput?: ReturnType<typeof prepareOmdaWorkerSitePreview>,
 ) {
   if (prepareTask && input.action !== 'task.prepare') {
     throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'The task preparation handler only supports task.prepare');
@@ -490,6 +502,12 @@ function consumeOmdaWorkerApprovalInternal(
   }
   if (generatedArtifactInput && input.action !== 'artifact.generate') {
     throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'File generation payloads require artifact.generate approval');
+  }
+  if (input.action === 'website.preview' && !sitePreviewInput) {
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'A bounded site definition is required for website.preview');
+  }
+  if (sitePreviewInput && input.action !== 'website.preview') {
+    throw new TaskSessionError(400, 'worker_execution_action_unsupported', 'Site preview payloads require website.preview approval');
   }
   let result: ApprovalConsumptionResult | undefined;
   runTransaction(db, () => {
@@ -531,6 +549,16 @@ function consumeOmdaWorkerApprovalInternal(
           throw new TaskSessionError(409, 'generated_artifact_replay_conflict', 'This approval already created a different artifact; use a new approval for new content');
         }
         result = { row, generatedArtifact: priorArtifact, replayed: true };
+        return;
+      }
+    }
+    if (sitePreviewInput && row.status === 'consumed' && row.action === 'website.preview') {
+      const priorPreview = getOmdaWorkerSitePreviewByApproval(db, principal.userId, principal.registryId, row.id);
+      if (priorPreview) {
+        if (priorPreview.verification.contentSha256 !== sitePreviewInput.contentSha256) {
+          throw new TaskSessionError(409, 'site_preview_replay_conflict', 'This approval already created a different site preview; use a new approval for changed content');
+        }
+        result = { row, sitePreview: priorPreview, replayed: true };
         return;
       }
     }
@@ -576,10 +604,21 @@ function consumeOmdaWorkerApprovalInternal(
           createdAt: now.toISOString(),
         })
       : undefined;
+    const sitePreview = sitePreviewInput
+      ? createOmdaWorkerSitePreview(db, {
+          principal,
+          sessionId,
+          approvalId: row.id,
+          assignmentId: row.assignment_id,
+          prepared: sitePreviewInput,
+          createdAt: now.toISOString(),
+        })
+      : undefined;
     result = {
       row: { ...row, status: 'consumed', revision: 2, updated_at: now.toISOString(), consumed_at: now.toISOString() },
       execution,
       generatedArtifact,
+      sitePreview,
       replayed: false,
     };
   });
@@ -590,9 +629,10 @@ function consumeOmdaWorkerApprovalInternal(
     approval: publicApproval(result.row, now.getTime()),
     decision: 'approved_and_consumed' as const,
     executionStarted: false as const,
-    effect: result.generatedArtifact
-      ? 'downloadable_artifact_created' as const
-      : result.execution ? 'internal_artifact_created' as const : 'none' as const,
+    effect: result.sitePreview
+      ? 'static_site_preview_created' as const
+      : result.generatedArtifact ? 'downloadable_artifact_created' as const
+        : result.execution ? 'internal_artifact_created' as const : 'none' as const,
     ...(result.execution ? {
       execution: result.execution.execution,
       verification: result.execution.verification,
@@ -602,6 +642,11 @@ function consumeOmdaWorkerApprovalInternal(
     ...(result.generatedArtifact ? {
       generatedArtifact: result.generatedArtifact.artifact,
       generatedArtifactVerification: result.generatedArtifact.verification,
+      replayed: Boolean(result.replayed),
+    } : {}),
+    ...(result.sitePreview ? {
+      sitePreview: result.sitePreview.preview,
+      sitePreviewVerification: result.sitePreview.verification,
       replayed: Boolean(result.replayed),
     } : {}),
   };
@@ -639,4 +684,16 @@ export function executeOmdaWorkerArtifactGeneration(
     format: input.format,
     content: input.content,
   });
+}
+
+
+export function executeOmdaWorkerSitePreview(
+  db: Db,
+  principal: OmdaWorkerPrincipal,
+  sessionId: string,
+  input: ConsumeOmdaWorkerSitePreviewInput,
+  now = new Date(),
+) {
+  const prepared = prepareOmdaWorkerSitePreview(input.site);
+  return consumeOmdaWorkerApprovalInternal(db, principal, sessionId, input, now, false, undefined, prepared);
 }

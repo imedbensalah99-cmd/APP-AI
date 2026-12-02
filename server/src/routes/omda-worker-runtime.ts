@@ -6,7 +6,7 @@ import { TaskSessionError } from '../lib/omda-task-session-core.js';
 import { requireOmdaWorkerAuth } from '../middleware/omdaWorkerAuth.js';
 import type { OmdaWorkerPrincipal } from '../services/omda-workers.js';
 import { assertOmdaWorkerSessionAssignment } from '../services/omda-worker-assignments.js';
-import { consumeOmdaWorkerApproval, executeOmdaWorkerArtifactGeneration, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
+import { consumeOmdaWorkerApproval, executeOmdaWorkerArtifactGeneration, executeOmdaWorkerSitePreview, executeOmdaWorkerTaskPreparation } from '../services/omda-worker-approvals.js';
 import {
   claimTaskSessionLease,
   getTaskSessionLease,
@@ -23,6 +23,18 @@ const consumeApprovalBase = {
   leaseToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   leaseRevision: z.number().int().min(1).max(2_000),
 };
+const siteSectionSchema = z.object({
+  kind: z.enum(['text', 'feature', 'callout']),
+  heading: z.string().trim().min(1).max(80),
+  body: z.string().trim().min(1).max(600),
+}).strict();
+const siteDefinitionSchema = z.object({
+  title: z.string().trim().min(1).max(60),
+  tagline: z.string().trim().min(1).max(160),
+  language: z.enum(['en', 'ar']),
+  theme: z.enum(['slate', 'indigo', 'emerald']),
+  sections: z.array(siteSectionSchema).min(1).max(8),
+}).strict();
 const consumeApprovalSchema = z.union([
   z.object({ ...consumeApprovalBase, action: z.literal('task.prepare') }).strict(),
   z.object({
@@ -32,7 +44,8 @@ const consumeApprovalSchema = z.union([
     format: z.enum(['txt', 'md', 'json']),
     content: z.string().min(1).max(65_536),
   }).strict(),
-  z.object({ ...consumeApprovalBase, action: z.enum(['website.preview', 'job.draft', 'email.draft']) }).strict(),
+  z.object({ ...consumeApprovalBase, action: z.literal('website.preview'), site: siteDefinitionSchema }).strict(),
+  z.object({ ...consumeApprovalBase, action: z.enum(['job.draft', 'email.draft']) }).strict(),
 ]);
 const mutateSchema = z.object({
   leaseId: z.string().uuid(),
@@ -62,7 +75,7 @@ function parseSessionId(req: Request, res: Response): string | null {
 
 function bodyWithinLimit(req: Request, res: Response): boolean {
   const bytes = Buffer.byteLength(JSON.stringify(req.body ?? {}), 'utf8');
-  const maxBytes = req.body?.action === 'artifact.generate' ? 280 * 1024 : 2 * 1024;
+  const maxBytes = req.body?.action === 'artifact.generate' ? 280 * 1024 : req.body?.action === 'website.preview' ? 16 * 1024 : 2 * 1024;
   if (bytes <= maxBytes) return true;
   res.status(413).json({ error: { type: 'payload_too_large', message: 'Worker runtime request exceeds its configured size limit' } });
   return false;
@@ -168,7 +181,9 @@ omdaWorkerRuntimeRouter.post('/task-sessions/:id/approvals/consume', (req, res) 
       ? executeOmdaWorkerTaskPreparation(db, principal, id, parsed.data)
       : parsed.data.action === 'artifact.generate'
         ? executeOmdaWorkerArtifactGeneration(db, principal, id, parsed.data)
-        : consumeOmdaWorkerApproval(db, principal, id, parsed.data);
+        : parsed.data.action === 'website.preview'
+          ? executeOmdaWorkerSitePreview(db, principal, id, parsed.data)
+          : consumeOmdaWorkerApproval(db, principal, id, parsed.data);
     res.json(result);
   } catch (error) { fail(res, error); }
 });
