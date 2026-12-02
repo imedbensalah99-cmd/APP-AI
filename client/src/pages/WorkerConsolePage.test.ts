@@ -29,7 +29,7 @@ describe('OMDA Worker Console safety and navigation contract', () => {
 
   it('does not expose an execution or external publishing action', () => {
     expect(page).not.toMatch(/\/execute|\/publish|sendEmail|submitApplication/i)
-    expect(page).toContain('does not launch agents')
+    expect(page).toContain('neither handler launches agents')
     expect(page).toContain('Only running sessions can be assigned')
   })
 
