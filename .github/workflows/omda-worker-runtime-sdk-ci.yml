@@ -1,0 +1,26 @@
+name: OMDA Worker Runtime SDK
+on:
+  push:
+    branches: [omda-worker-runtime-sdk-20261203]
+    paths:
+      - 'integrations/omda-worker-runtime-sdk/**'
+      - '.github/workflows/omda-worker-runtime-sdk-ci.yml'
+  pull_request:
+    branches: [omda-website-preview-20261202]
+    paths:
+      - 'integrations/omda-worker-runtime-sdk/**'
+      - '.github/workflows/omda-worker-runtime-sdk-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run dependency-free SDK tests
+        working-directory: integrations/omda-worker-runtime-sdk
+        run: npm test
