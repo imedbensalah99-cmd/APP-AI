@@ -1,0 +1,26 @@
+name: OMDA Worker SDK Preflight
+on:
+  push:
+    branches: [omda-worker-sdk-preflight-20261204]
+    paths:
+      - 'integrations/omda-worker-runtime-sdk/**'
+      - '.github/workflows/omda-worker-sdk-preflight-ci.yml'
+  pull_request:
+    branches: [omda-worker-runtime-sdk-20261203]
+    paths:
+      - 'integrations/omda-worker-runtime-sdk/**'
+      - '.github/workflows/omda-worker-sdk-preflight-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run SDK and preflight tests
+        working-directory: integrations/omda-worker-runtime-sdk
+        run: node --test *.test.js
