@@ -1,0 +1,22 @@
+name: OMDA Runtime Health Probe Tests
+on:
+  push:
+    paths:
+      - 'integrations/omda-runtime-health-probe/**'
+      - '.github/workflows/omda-runtime-health-probe.yml'
+  pull_request:
+    paths:
+      - 'integrations/omda-runtime-health-probe/**'
+      - '.github/workflows/omda-runtime-health-probe.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/omda-runtime-health-probe/probe.test.mjs
