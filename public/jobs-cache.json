@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:09:40.121Z",
+  "generatedAt": "2026-12-05T14:33:54.220Z",
   "source": "Himalayas public API",
   "jobs": [
     {
@@ -35,6 +35,25 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/20four7va/jobs/p-cpt-0017-admin-business-support-medical-billing-for-pooling-purposes?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/intelligence-operations-collection-expert-4982400339",
+      "company": "micro1",
+      "role": "Intelligence Operations & Collection Expert",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/intelligence-operations-collection-expert-4982400339?utm_source=api",
+      "description": " Role Title: Intelligence Operations &amp; Collection Expert  Role Type: Contractor  Location: Remote   micro1  is seeking experienced Intelligence Operations &amp; Collection Experts to contribute their specialized knowledge to an AI training and evaluation project focused on intelligence operations and national security.  We are particularly interested in professionals with current or previous experience within civilian intelligence agencies, such as the CIA, NSA, MI6/SIS, GCHQ, or equivalent organizations.  Scope of Work  \n Evaluate AI-generated scenarios involving intelligence collection, operational planning, and national security decision-making. \n Assess the accuracy, realism, and relevance of intelligence collection methodologies and operational processes. \n Review and refine intelligence-related case studies, analytical summaries, and scenario-based materials. \n Identify gaps, inconsistencies, and unrealistic assumptions in AI-generated content. \n Provide structured feedback to improve AI reasoning and understanding of intelligence operations. \n  Preferred Qualifications  \n Current or previous professional experience within a civilian intelligence agency, particularly in intelligence operations, collection, or collection management. \n Demonstrated expertise in HUMINT, SIGINT, OSINT, or other intelligence collection disciplines. \n Understanding of civilian intelligence agency procedures, operational frameworks, legal authorities, and interagency coordination. \n Experience in operational planning, intelligence collection requirements, or evaluating intelligence information. \n Strong analytical judgment, attention to detail, and written communication skills. \n   Learn More About Our Government &amp; Defense Work  At  micro1 , we work with government and defense experts to evaluate how advanced AI models perform on real-world tasks.  Our MissionReport benchmark assesses AI-generated military and government reports, highlighting the importance of expert judgment, accuracy, and operational understanding.  Learn more:   Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-12-04",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/intelligence-operations-collection-expert-4982400339?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
