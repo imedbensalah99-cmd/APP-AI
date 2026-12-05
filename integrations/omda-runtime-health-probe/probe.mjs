@@ -30,7 +30,7 @@ export async function probeRuntime(baseUrl, options = {}) {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const endpoint = new URL(url.href);
-      endpoint.pathname = url.pathname + path;
+      const prefix = url.pathname === '/' ? '' : url.pathname;\n      endpoint.pathname = prefix + path;
       const response = await fetchImpl(endpoint, {
         method: 'GET', headers: { accept: 'application/json' },
         redirect: 'error', signal: controller.signal,
