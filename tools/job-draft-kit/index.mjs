@@ -12,7 +12,7 @@ function text(value, label, max = LIMITS.text, required = false) {
     if (required) throw new TypeError(`${label} is required`);
     return "";
   }
-  if (typeof value !== "string" || value.length > max || /[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/.test(value)) {
+  if (typeof value !== "string" || value.length > max || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(value)) {
     throw new TypeError(`${label} must be a string of at most ${max} characters without control characters`);
   }
   return value.trim();
@@ -30,7 +30,7 @@ function onlyKeys(object, allowed, label) {
 }
 
 function md(value) {
-  return value.replace(/[\\\\`*_{}[\]()#+.!|>~-]/g, "\\\\$&");
+  return value.replace(/[\\\`*_{}\[\]()#+.!|>~-]/g, (character) => "\\" + character);
 }
 
 export function buildJobDraft(input) {
