@@ -1,0 +1,19 @@
+{
+  "candidate": {
+    "name": "Candidate Name",
+    "headline": "AML / Compliance Analyst",
+    "experienceSummary": "Replace with a factual summary from the candidate's CV.",
+    "skills": ["CDD", "Transaction monitoring"],
+    "education": "Replace with verified education",
+    "achievements": [],
+    "email": "candidate@example.test",
+    "phone": "",
+    "linkedin": ""
+  },
+  "job": {
+    "company": "Example Employer",
+    "title": "AML Analyst",
+    "reference": "",
+    "requirements": ["Replace with requirements from the official vacancy"]
+  }
+}

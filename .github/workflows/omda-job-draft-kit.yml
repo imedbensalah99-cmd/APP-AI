@@ -1,0 +1,27 @@
+name: OMDA Job Draft Kit
+
+on:
+  push:
+    branches: [omda-job-draft-kit-20261207]
+    paths:
+      - "tools/job-draft-kit/**"
+      - ".github/workflows/omda-job-draft-kit.yml"
+  pull_request:
+    paths:
+      - "tools/job-draft-kit/**"
+      - ".github/workflows/omda-job-draft-kit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/job-draft-kit/index.test.mjs
