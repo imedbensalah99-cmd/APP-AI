@@ -37,7 +37,7 @@ test("rejects unknown fields that could hide unsupported claims", () => {
 
 test("rejects oversized text and control characters", () => {
   assert.throws(() => buildJobDraft({ ...valid, candidate: { ...valid.candidate, name: "x".repeat(181) } }), /at most/);
-  assert.throws(() => buildJobDraft({ ...valid, candidate: { ...valid.candidate, name: "Amina\\u0000" } }), /control characters/);
+  assert.throws(() => buildJobDraft({ ...valid, candidate: { ...valid.candidate, name: "Amina" + String.fromCharCode(0) } }), /control characters/);
 });
 
 test("rejects malformed lists and excessive list sizes", () => {
