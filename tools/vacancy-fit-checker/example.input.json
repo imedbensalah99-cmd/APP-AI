@@ -1,0 +1,23 @@
+{
+  "candidate": {
+    "skills": [
+      {
+        "name": "Transaction Monitoring",
+        "evidence": "Reviewed transaction alerts and documented escalation decisions."
+      },
+      {
+        "name": "Customer Due Diligence",
+        "evidence": "Performed CDD checks as part of routine AML operations."
+      },
+      "Excel"
+    ]
+  },
+  "vacancy": {
+    "requirements": [
+      "Transaction Monitoring",
+      "Customer Due Diligence",
+      "Excel",
+      "Sanctions Screening"
+    ]
+  }
+}
