@@ -30,8 +30,13 @@ function unique(items, label) {
     throw new TypeError(`${label} must be an array with at most ${LIMITS.items} items`);
   }
   const seen = new Set();
-  for (const item of items) {
-    const key = canonical(item.name ?? item);
+  for (const [index, item] of items.entries()) {
+    const raw = typeof item === "string"
+      ? item
+      : item && typeof item === "object" && !Array.isArray(item) ? item.name : null;
+    const name = boundedText(raw, `${label}[${index}].name`, LIMITS.label);
+    const key = canonical(name);
+    if (!key) throw new TypeError(`${label}[${index}] becomes empty after normalization`);
     if (seen.has(key)) throw new TypeError(`${label} contains duplicate normalized entries`);
     seen.add(key);
   }
