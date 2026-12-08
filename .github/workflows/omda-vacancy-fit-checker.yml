@@ -1,0 +1,27 @@
+name: OMDA Vacancy Fit Checker
+
+on:
+  push:
+    branches: [omda-vacancy-fit-checker-20261208]
+    paths:
+      - "tools/vacancy-fit-checker/**"
+      - ".github/workflows/omda-vacancy-fit-checker.yml"
+  pull_request:
+    paths:
+      - "tools/vacancy-fit-checker/**"
+      - ".github/workflows/omda-vacancy-fit-checker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/vacancy-fit-checker/index.test.mjs
