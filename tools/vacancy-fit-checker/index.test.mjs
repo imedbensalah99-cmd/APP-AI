@@ -74,3 +74,21 @@ test("rejects malformed root and nested data", () => {
     vacancy: { requirements: ["AML"] }
   }), /must be text/);
 });
+
+test("rejects labels that normalize to an empty value", () => {
+  assert.throws(() => compareVacancySkills({
+    candidate: { skills: ["!!!"] },
+    vacancy: { requirements: ["AML"] }
+  }), /empty after normalization/);
+  assert.throws(() => compareVacancySkills({
+    candidate: { skills: ["AML"] },
+    vacancy: { requirements: ["---"] }
+  }), /empty after normalization/);
+});
+
+test("rejects non-string skill entries before normalization", () => {
+  assert.throws(() => compareVacancySkills({
+    candidate: { skills: [null] },
+    vacancy: { requirements: ["AML"] }
+  }), /must be text/);
+});
