@@ -52,7 +52,15 @@ describe('free job discovery', () => {
     expect(rank.scoreLabel).toContain('CV skill matches');
   });
   it('requests the live source rather than hardcoding job listings', async () => {
-    const fakeFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs: [listing] }) });
+    // searchJobFeeds normalizes against the real current clock. Keep this mocked
+    // response current so the test does not start failing when its fixed fixture expires.
+    const current = Math.floor(Date.now() / 1000);
+    const liveListing = {
+      ...listing,
+      pubDate: current - 86400,
+      expiryDate: current + 86400 * 20,
+    };
+    const fakeFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs: [liveListing] }) });
     const jobs = await searchJobFeeds(fakeFetch as unknown as typeof fetch, 'AML');
     expect(fakeFetch).toHaveBeenCalledOnce();
     const address = String(fakeFetch.mock.calls[0][0]);
