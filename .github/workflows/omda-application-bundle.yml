@@ -1,0 +1,35 @@
+name: OMDA Application Bundle
+on:
+  push:
+    paths:
+      - "tools/application-bundle/**"
+      - "tools/job-draft-kit/**"
+      - "tools/vacancy-fit-checker/**"
+      - ".github/workflows/omda-application-bundle.yml"
+  pull_request:
+    paths:
+      - "tools/application-bundle/**"
+      - "tools/job-draft-kit/**"
+      - "tools/vacancy-fit-checker/**"
+      - ".github/workflows/omda-application-bundle.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run application bundle and source tests
+        run: |
+          node --test tools/application-bundle/index.test.mjs
+          node --test tools/job-draft-kit/index.test.mjs
+          node --test tools/vacancy-fit-checker/index.test.mjs
+      - name: Exercise CLI output
+        run: |
+          node tools/application-bundle/cli.mjs tools/application-bundle/example.input.json > /tmp/application-bundle.json
+          node -e "const x=require('/tmp/application-bundle.json'); if(!x.fit || !x.draft || x.submissionPerformed) process.exit(1)"
