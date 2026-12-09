@@ -1,0 +1,30 @@
+{
+  "candidate": {
+    "name": "Candidate Example",
+    "headline": "AML Analyst",
+    "experienceSummary": "Performed transaction monitoring reviews.",
+    "skills": [
+      {
+        "name": "Transaction Monitoring",
+        "evidence": "Documented monitoring work."
+      },
+      "Excel"
+    ],
+    "education": "Finance degree",
+    "achievements": [
+      "Completed documented case reviews"
+    ],
+    "email": "candidate@example.invalid",
+    "linkedin": "https://example.invalid/profile"
+  },
+  "job": {
+    "company": "Example Employer",
+    "title": "AML Analyst",
+    "reference": "REF-1",
+    "requirements": [
+      "Transaction Monitoring",
+      "Excel",
+      "Sanctions Screening"
+    ]
+  }
+}
