@@ -1,6 +1,6 @@
 # OMDA Application Bundle
 
-Combines the existing Vacancy Fit Checker and Job Draft Kit into one offline Node.js workflow. It emits a single JSON artifact containing exact-label requirement coverage, a factual cover-letter draft, missing-information notices, provenance limitations, and a human-review checklist.
+A self-contained, offline Node.js workflow that combines exact-label vacancy skill coverage with a factual cover-letter draft. It produces one JSON artifact containing matched/missing requirements, candidate-provided evidence, coverage limitations, the draft, missing-information notices, and a human-review checklist.
 
 ## Run
 
@@ -10,4 +10,4 @@ node tools/application-bundle/cli.mjs tools/application-bundle/example.input.jso
 
 Exit codes: `0` ready for human review; `1` missing candidate information requires review; `2` invalid input or runtime error. Input is limited to 64 KiB.
 
-Skill coverage is exact normalized label matching only. It is not an eligibility, suitability, or hiring prediction. Candidate-provided evidence is not independently verified. The bundle never sends email, submits applications, calls a model, accesses the network, or writes files except when the operator explicitly redirects stdout.
+Skill coverage is exact normalized label matching only. It is not an eligibility, suitability, or hiring prediction. Candidate-provided evidence is not independently verified. The tool makes no network or model calls, sends no email, submits no application, and writes no file unless the operator explicitly redirects stdout.
