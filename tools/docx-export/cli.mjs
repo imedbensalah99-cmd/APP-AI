@@ -1,0 +1,5 @@
+import { readFile, open } from "node:fs/promises";
+import { resolve } from "node:path";
+import { buildDocx } from "./index.mjs";
+const args=process.argv.slice(2), force=args.filter(x=>x==="--force").length===1, pos=args.filter(x=>x!=="--force");
+if(pos.length!==2||args.filter(x=>x==="--force").length>1){process.stderr.write("Usage: node tools/docx-export/cli.mjs <input.json> <output.docx> [--force]\n");process.exitCode=2;}else{const inputPath=resolve(pos[0]),outputPath=resolve(pos[1]);try{if(!outputPath.toLowerCase().endsWith(".docx"))throw new Error("Output must end in .docx");if(inputPath===outputPath)throw new Error("Input and output must differ");const bytes=await readFile(inputPath);if(bytes.length>65536)throw new Error("Input exceeds 64 KiB");const docx=buildDocx(JSON.parse(bytes.toString("utf8")));const file=await open(outputPath,force?"w":"wx");try{await file.writeFile(docx);}finally{await file.close();}process.stdout.write(JSON.stringify({created:true,format:"docx",bytes:docx.length})+"\n");}catch(e){process.stderr.write("DOCX export failed: "+(e.code==="EEXIST"?"Output exists; pass --force to replace":e.message)+"\n");process.exitCode=2;}}
