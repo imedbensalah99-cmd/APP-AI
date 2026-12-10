@@ -1,0 +1,13 @@
+{
+  "title": "OMDA Application Review",
+  "subtitle": "Human-reviewed document draft",
+  "paragraphs": [
+    "Candidate and vacancy facts must be verified against source records.",
+    "Generated locally without network or model-provider calls."
+  ],
+  "bullets": [
+    "Confirm every factual statement.",
+    "Verify the employer's official vacancy details.",
+    "Obtain explicit human approval before external use."
+  ]
+}
