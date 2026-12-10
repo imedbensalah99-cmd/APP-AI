@@ -1,0 +1,28 @@
+name: OMDA DOCX Export
+on:
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1]
+    paths: ["tools/docx-export/**", ".github/workflows/omda-docx-export.yml"]
+  pull_request:
+    paths: ["tools/docx-export/**", ".github/workflows/omda-docx-export.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tools/docx-export/index.test.mjs
+      - name: Generate and validate DOCX
+        run: |
+          node tools/docx-export/cli.mjs tools/docx-export/example.input.json /tmp/omda-example.docx
+          unzip -t /tmp/omda-example.docx
+      - name: Verify overwrite protection
+        run: |
+          if node tools/docx-export/cli.mjs tools/docx-export/example.input.json /tmp/omda-example.docx; then exit 1; fi
+          node tools/docx-export/cli.mjs tools/docx-export/example.input.json /tmp/omda-example.docx --force
