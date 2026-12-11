@@ -1,0 +1,26 @@
+name: OMDA Audit Inspector
+on:
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1]
+    paths:
+      - 'integrations/omda-audit-inspector/**'
+      - 'integrations/omda-freellmapi-audit/audit.mjs'
+      - '.github/workflows/omda-audit-inspector.yml'
+  pull_request:
+    paths:
+      - 'integrations/omda-audit-inspector/**'
+      - 'integrations/omda-freellmapi-audit/audit.mjs'
+      - '.github/workflows/omda-audit-inspector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test integrations/omda-audit-inspector/inspect.test.mjs
