@@ -26,4 +26,4 @@ test('rejects unknown keys that could contain secrets', () => { assert.throws(()
 test('rejects malformed health paths', () => { assert.throws(() => analyzeDeploymentPosture({ ...valid, healthCheckPath: '//evil.example' }), /healthCheckPath/); });
 test('bounds allowlist entries', () => { assert.throws(() => analyzeDeploymentPosture({ ...valid, ipAllowList: Array(21).fill({ cidrBlock: '192.0.2.1/32' }) }), /ipAllowList/); });
 test('rejects malformed maintenance configuration', () => { assert.throws(() => analyzeDeploymentPosture({ ...valid, maintenanceMode: { enabled: 'false', uri: 'secret' } }), /maintenanceMode/); });
-test('rejects control characters in configuration labels', () => { assert.throws(() => analyzeDeploymentPosture({ ...valid, serviceName: 'omda\\nsecure' }), /serviceName/); });
+test('rejects control characters in configuration labels', () => { assert.throws(() => analyzeDeploymentPosture({ ...valid, serviceName: 'omda' + String.fromCharCode(10) + 'secure' }), /serviceName/); });
