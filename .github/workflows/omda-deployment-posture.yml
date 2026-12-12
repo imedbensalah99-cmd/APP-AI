@@ -1,0 +1,31 @@
+name: OMDA Deployment Posture Inspector
+on:
+  push:
+    paths:
+      - 'integrations/omda-deployment-posture/**'
+      - '.github/workflows/omda-deployment-posture.yml'
+  pull_request:
+    paths:
+      - 'integrations/omda-deployment-posture/**'
+      - '.github/workflows/omda-deployment-posture.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/omda-deployment-posture/index.test.mjs
+      - name: Check CLI contract
+        run: |
+          set +e
+          node integrations/omda-deployment-posture/cli.mjs integrations/omda-deployment-posture/example.input.json > /tmp/report.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          grep -q '"liveVerification": false' /tmp/report.json
+          grep -q '"critical": 1' /tmp/report.json
