@@ -27,4 +27,4 @@ jobs:
           code=$?
           set -e
           test "$code" -eq 1
-          node -e "const r=require('/tmp/report.json'); if(r.liveVerification!==false || r.counts.critical!==1) process.exit(1)"
+          node -e "const fs=require('node:fs'); const r=JSON.parse(fs.readFileSync('/tmp/report.json','utf8')); if(r.liveVerification!==false || r.counts.critical!==1) process.exit(1)"
