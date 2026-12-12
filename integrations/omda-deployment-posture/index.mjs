@@ -4,7 +4,11 @@ const MAX_BYTES = 32 * 1024;
 const ALLOWED_KEYS = new Set(['serviceName', 'plan', 'autoDeploy', 'healthCheckPath', 'ipAllowList', 'maintenanceMode', 'region', 'runtime']);
 function isRecord(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function cleanText(value, field, max = 120) {
-  if (typeof value !== 'string' || value.length > max || /[\\u0000-\\u001f\\u007f]/u.test(value)) throw new TypeError(`Invalid ${field}`);
+  const hasControl = typeof value === 'string' && [...value].some((char) => {
+    const code = char.charCodeAt(0);
+    return code <= 31 || code === 127;
+  });
+  if (typeof value !== 'string' || value.length > max || hasControl) throw new TypeError(`Invalid ${field}`);
   return value.trim();
 }
 function validateInput(input) {
