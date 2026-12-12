@@ -1,0 +1,10 @@
+{
+  "serviceName": "omda-freellmapi-secure-staging-v1",
+  "plan": "free",
+  "autoDeploy": false,
+  "healthCheckPath": "",
+  "ipAllowList": [{ "cidrBlock": "0.0.0.0/0", "description": "everywhere" }],
+  "maintenanceMode": { "enabled": false },
+  "region": "frankfurt",
+  "runtime": "docker"
+}
