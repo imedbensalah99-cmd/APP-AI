@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>OMDA | Command Center — Offline Prototype</title>
+<title>OMDA | Command Center — Read-only Runtime Monitor</title>
 <style>
 :root{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#eff2ff;background:#070b13;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 83% 8%,#42217450,transparent 31%),#080a11}
@@ -43,7 +43,18 @@ footer{margin-top:55px;text-align:center;color:#7d8ba7;font-size:.81rem}
 <main>
 <div class="hero"><div class="eyebrow">COMMAND CENTER / واجهة الأوامر</div>
 <h1>أعطني الفكرة،<br>وأنا أجهّز لك البداية.</h1>
-<p class="lead">اكتب ما تريد بلغة طبيعية. هذه نسخة محلية لتجربة إنشاء الملفات والمسودات، ولا تتصل بعد بوكلاء الذكاء الاصطناعي أو حساباتك.</p></div>
+<p class="lead">إنشاء الملفات والمسودات يبقى محليًا. أضيفت مراقبة قراءة فقط لنقطتي /livez و/readyz؛ لا تنفذ أوامر ولا تحتاج إلى API key.</p></div>
+<section class="panel" aria-labelledby="runtime-title">
+<h2 id="runtime-title" style="margin-top:0">حالة Runtime — قراءة فقط</h2>
+<label for="runtime-origin">عنوان خدمة OMDA (HTTPS فقط)</label>
+<input id="runtime-origin" type="url" inputmode="url" maxlength="2048" value="https://omda-freellmapi-secure-staging-v1.onrender.com" autocomplete="url" spellcheck="false">
+<div class="grid">
+<button class="primary" id="probe-runtime" type="button">فحص الحالة الآن</button>
+<p class="note" id="probe-status" role="status" aria-live="polite">لم يبدأ الفحص. يتطلب الخادم السماح بطلبات CORS من مصدر الصفحة.</p>
+</div>
+<div id="runtime-results" class="result-list" aria-live="polite"></div>
+<p class="note">GET فقط إلى /livez و/readyz · مهلة 5 ثوانٍ · بلا Cookies أو مفاتيح · لا تُحفظ العناوين أو النتائج في التخزين المحلي. لا تعرض هذه اللوحة المهام أو العمال أو سجلات التدقيق.</p>
+</section>
 <section class="panel" aria-labelledby="title">
 <h2 id="title" style="margin-top:0">أمر جديد</h2>
 <form id="task-form">
@@ -75,9 +86,27 @@ footer{margin-top:55px;text-align:center;color:#7d8ba7;font-size:.81rem}
 </div>
 <script type="module">
 import {execute} from '../omda-freellmapi-artifact-factory/engine.mjs';
+import {probeRuntime} from './health-probe.mjs';
 const form=document.querySelector('#task-form'),command=document.querySelector('#command'),title=document.querySelector('#project-title');
 const output=document.querySelector('#output'),results=document.querySelector('#results'),status=document.querySelector('#status');
 let previousUrls=[];
+const probeButton=document.querySelector('#probe-runtime'),runtimeOrigin=document.querySelector('#runtime-origin'),probeStatus=document.querySelector('#probe-status'),runtimeResults=document.querySelector('#runtime-results');
+probeButton.addEventListener('click',async()=>{
+ probeButton.disabled=true;runtimeResults.replaceChildren();probeStatus.textContent='جارٍ فحص نقطتي الحالة...';
+ try{
+  const report=await probeRuntime(runtimeOrigin.value);
+  const rows=[['Liveness /livez',report.live],['Readiness /readyz',report.ready]];
+  for(const [label,item] of rows){
+   const row=document.createElement('div');row.className='item';
+   const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=label;
+   const detail=document.createElement('small');detail.className='kind';
+   detail.textContent=item.state+' · '+(item.httpStatus??'no HTTP response')+' · '+item.latencyMs+' ms'+(item.reason?' · '+item.reason:'');
+   left.append(strong,detail);const state=document.createElement('strong');state.textContent=item.ok?'OK':'NOT OK';row.append(left,state);runtimeResults.append(row);
+  }
+  probeStatus.textContent='النتيجة: '+report.overall+' · '+report.checkedAt+' · قراءة فقط';
+ }catch(error){probeStatus.textContent=error.message;}
+ finally{probeButton.disabled=false;}
+});
 for(const btn of document.querySelectorAll('[data-command]')){
   btn.addEventListener('click',()=>{command.value=btn.dataset.command;command.focus()});
 }
