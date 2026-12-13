@@ -15,7 +15,7 @@ The probe is manual; it does not poll in the background.
 
 - HTTPS origins only; URL credentials and non-origin URL components are rejected.
 - Requests use GET, `credentials: omit`, `cache: no-store`, and `redirect: error`.
-- Each request has a five-second timeout and a 4 KiB response-body cap enforced while streaming.
+- Each request has a five-second timeout and a 4 KiB response-body cap enforced while streaming; oversized streams are cancelled immediately.
 - Only allowlisted status metadata is returned. Response bodies, tokens, provider details and arbitrary fields are not rendered.
 - No API key, cookies, browser storage, backend mutation, task control, worker control or audit export is used.
 - Browser access requires the API to permit the page's origin through CORS. The probe does not bypass CORS.
