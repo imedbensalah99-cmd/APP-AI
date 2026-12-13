@@ -15,16 +15,40 @@ export function normalizeRuntimeOrigin(value) {
   return url.origin;
 }
 
+async function readBoundedBody(response) {
+  const declaredLength = Number(response.headers?.get?.('content-length') || 0);
+  if (declaredLength > MAX_RESPONSE_BYTES) return null;
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_RESPONSE_BYTES) {
+          await reader.cancel();
+          return null;
+        }
+        chunks.push(value);
+      }
+    } finally { reader.releaseLock?.(); }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return new TextDecoder().decode(bytes);
+  }
+  const body = await response.text();
+  return new TextEncoder().encode(body).byteLength <= MAX_RESPONSE_BYTES ? body : null;
+}
+
 async function readProbe(response) {
   if (response.status < 200 || response.status >= 300) {
     return { ok: false, httpStatus: response.status, state: 'http_error' };
   }
-  const length = Number(response.headers?.get?.('content-length') || 0);
-  if (length > MAX_RESPONSE_BYTES) return { ok: false, httpStatus: response.status, state: 'response_too_large' };
-  const body = await response.text();
-  if (new TextEncoder().encode(body).byteLength > MAX_RESPONSE_BYTES) {
-    return { ok: false, httpStatus: response.status, state: 'response_too_large' };
-  }
+  const body = await readBoundedBody(response);
+  if (body === null) return { ok: false, httpStatus: response.status, state: 'response_too_large' };
   let data;
   try { data = JSON.parse(body); } catch {
     return { ok: false, httpStatus: response.status, state: 'invalid_response' };

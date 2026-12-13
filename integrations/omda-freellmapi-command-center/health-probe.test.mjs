@@ -57,3 +57,14 @@ test('maps fetch failures to sanitized network errors', async () => {
 test('rejects unsafe timeout configuration', async () => {
   await assert.rejects(()=>probeRuntime('https://runtime.example',{fetchImpl:async()=>{},timeoutMs:50}),TypeError);
 });
+
+test('stops reading a streamed response as soon as it exceeds the byte cap', async () => {
+  let cancelled=false;
+  const chunks=[new Uint8Array(3000),new Uint8Array(2000)];
+  const fetchImpl=async()=>({status:200,headers:{get:()=>null},body:{
+    getReader(){return {async read(){return chunks.length?{done:false,value:chunks.shift()}:{done:true};},async cancel(){cancelled=true;},releaseLock(){}};}
+  }});
+  const result=await probeRuntime('https://runtime.example',{fetchImpl});
+  assert.equal(result.live.state,'response_too_large');
+  assert.equal(cancelled,true);
+});
