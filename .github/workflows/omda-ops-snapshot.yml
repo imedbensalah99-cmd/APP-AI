@@ -1,0 +1,24 @@
+name: OMDA Ops Snapshot
+on:
+  pull_request:
+    paths:
+      - "tools/ops-snapshot/**"
+      - ".github/workflows/omda-ops-snapshot.yml"
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1, omda-ops-snapshot-20261214]
+    paths:
+      - "tools/ops-snapshot/**"
+      - ".github/workflows/omda-ops-snapshot.yml"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/ops-snapshot/index.test.mjs
+      - run: node tools/ops-snapshot/cli.mjs tools/ops-snapshot/example.input.json > /tmp/omda-ops-snapshot.json
+      - run: node -e "const x=require('/tmp/omda-ops-snapshot.json'); if(x.liveVerification!==false) process.exit(1)"
