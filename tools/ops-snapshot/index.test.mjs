@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildOpsSnapshot } from "./index.mjs";
+const base={service:{name:"staging",suspended:"not_suspended",autoDeploy:false,plan:"free",region:"frankfurt",healthCheckPath:"/health"},deploys:[{status:"live",createdAt:"2026-12-13T10:00:00Z",finishedAt:"2026-12-13T10:01:00Z"}],observedAt:"2026-12-14T04:00:00Z"};
+test("healthy configured service is clear",()=>assert.equal(buildOpsSnapshot(base).overall,"clear"));
+test("failed deploy is critical",()=>assert.equal(buildOpsSnapshot({...base,deploys:[{status:"update_failed"}]}).overall,"attention"));
+test("suspended service is critical",()=>assert.equal(buildOpsSnapshot({...base,service:{...base.service,suspended:"suspended"}}).overall,"attention"));
+test("missing health check requests review",()=>assert.equal(buildOpsSnapshot({...base,service:{...base.service,healthCheckPath:""}}).overall,"review"));
+test("unknown root fields rejected",()=>assert.throws(()=>buildOpsSnapshot({...base,token:"secret"}),/unknown input field/));
+test("unknown service fields rejected",()=>assert.throws(()=>buildOpsSnapshot({...base,service:{...base.service,env:{SECRET:"x"}}}),/unknown service field/));
+test("deploy history bounded",()=>assert.throws(()=>buildOpsSnapshot({...base,deploys:Array(21).fill({status:"live"})}),/at most 20/));
+test("invalid path rejected",()=>assert.throws(()=>buildOpsSnapshot({...base,service:{...base.service,healthCheckPath:"https://evil.test"}}),/invalid health check path/));
+test("no live verification claim",()=>assert.equal(buildOpsSnapshot(base).liveVerification,false));
