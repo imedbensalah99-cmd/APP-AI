@@ -1,0 +1,25 @@
+name: OMDA Task Memory Journal
+on:
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1, omda-task-memory-journal-20261215]
+    paths:
+      - 'integrations/omda-task-memory/**'
+      - 'integrations/omda-freellmapi-workflow-studio/engine.mjs'
+      - '.github/workflows/omda-task-memory-ci.yml'
+  pull_request:
+    paths:
+      - 'integrations/omda-task-memory/**'
+      - 'integrations/omda-freellmapi-workflow-studio/engine.mjs'
+      - '.github/workflows/omda-task-memory-ci.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test integrations/omda-task-memory/*.test.mjs
