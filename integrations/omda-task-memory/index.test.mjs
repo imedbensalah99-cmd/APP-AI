@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm,writeFile,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makePlan,updateStep} from '../omda-freellmapi-workflow-studio/engine.mjs';
@@ -37,6 +37,9 @@ test('rejects malformed input and corrupted chain',async()=>{
 test('refuses symlinks and never overwrites unrelated files',async()=>fixture(async dir=>{
  const file=join(dir,'existing.jsonl');await writeFile(file,'keep');
  await assert.rejects(()=>appendPlan(file,makePlan('task')),/Invalid journal/);
+ assert.equal(await readFile(file,'utf8'),'keep');
+ const linkPath=join(dir,'linked.jsonl');await symlink(file,linkPath);
+ await assert.rejects(()=>appendPlan(linkPath,makePlan('task')),/regular file/);
  assert.equal(await readFile(file,'utf8'),'keep');
 }));
 test('enforces the record limit',async()=>fixture(async dir=>{

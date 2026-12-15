@@ -78,7 +78,7 @@ async function appendPlan(path,plan,{now}={}){
     return {seq:record.seq,hash:record.hash,recordCount:record.seq};
   }finally{
     if(lockHandle)await lockHandle.close();
-    try{await unlink(lock);}catch{}
+    if(lockHandle){try{await unlink(lock);}catch{}}
   }
 }
 async function readJournal(path){
