@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { evaluateRelease } from "./index.mjs";
+const complete = { testsPassed:true, securityReviewed:true, stagingVerified:true, rollbackDocumented:true, approvalRecorded:true, deploymentAuthorized:false };
+test("complete evidence is ready but never self-deploys", () => { const r=evaluateRelease(complete); assert.equal(r.readiness,"ready"); assert.equal(r.mayDeploy,false); });
+test("missing evidence blocks release", () => { const r=evaluateRelease({...complete,stagingVerified:false}); assert.deepEqual(r.blockers,["stagingVerified"]); });
+test("deployment needs separate explicit authorization", () => { assert.equal(evaluateRelease({...complete,deploymentAuthorized:true}).mayDeploy,true); });
+test("unknown fields are rejected", () => assert.throws(()=>evaluateRelease({...complete,apiKey:"secret"}),/unknown field/));
+test("non-boolean evidence is rejected", () => assert.throws(()=>evaluateRelease({...complete,testsPassed:"yes"}),/must be boolean/));
+test("null input is rejected", () => assert.throws(()=>evaluateRelease(null),/object/));
