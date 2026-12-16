@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:00:16.636Z",
+  "generatedAt": "2026-12-16T01:24:35.957Z",
   "source": "Himalayas public API",
   "jobs": [
     {
@@ -29,7 +29,7 @@
       "sourceUrl": "https://himalayas.app/companies/arkscale-ventures/jobs/your-own-outsourced-finance-desk-monthly-allowance-from-day-one-profit-share?utm_source=api",
       "description": " You have personally won your own bookkeeping, accounting or finance back office clients and delivered the work. Now launch your own outsourced finance desk, backed by Arkscale Ventures.  The one requirement: a track record of winning your own clients. Bookkeeping, accounting or finance back office clients that you found and signed yourself, with numbers you can share: how many, who they were and the monthly fees they pay. Applications without that track record are not reviewed.  You run the desk: you win the clients and deliver the work, and Arkscale Ventures backs it.  What you get  \n A monthly allowance from day one to cover your living costs while you build. \n 15 to 30% of the company as shares, and a profit share on top, including on the team you grow. \n Your own company (UK, Dubai or US, depending on the market), brand, website, email, CRM, engagement terms and the whole back office, done for you. \n We fund the growth: software, tools and your first hires. \n  Who this is for: a 360 finance professional  \n You have personally won paying clients for bookkeeping, monthly accounts, cash flow forecasts, management reporting, financial planning or accounting system setup (Xero, QuickBooks, Zoho), and delivered the work yourself. \n A niche you know well (for example agencies, e-commerce or professional services), and a clear view of the first clients you would go after. \n You want to build your own desk, full time: not freelance work and not part time. \n  To apply, answer three questions:  \n Have you personally won your own finance clients? Tell us about the bookkeeping, accounting or finance clients you have won yourself over the last two or three years: roughly how many, who they were, how you found them and got the first meeting, the monthly fees they pay, and how long it usually takes you from first contact to the first invoice. Names can be anonymised. \n What finance desk would you build with us, in which niche, and which first three clients would you go after? \n Your country, time zone, earliest start date, and the best email to reach you. \n  Applications without these three answers are not reviewed.  Originally posted on  Himalayas  ",
       "source": "Himalayas",
-      "published": "2026-12-13",
+      "published": "2026-12-15",
       "remote": true,
       "sourceChecked": true,
       "applicationChannel": {
@@ -92,6 +92,25 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/uphone-esim/jobs/customer-service-executive?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/customer-support-email-analyst-4426806341",
+      "company": "micro1",
+      "role": "Customer Support Email Analyst",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/customer-support-email-analyst-4426806341?utm_source=api",
+      "description": "  Job Title:  Customer Support Email Analyst   Job Type:  Contractor   Location:  Remote   Job Summary:  In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters.  Key Responsibilities:  \n Review and analyze customer support email communications to ensure adherence to established guidelines and quality standards. \n Evaluate the clarity, tone, accuracy, and overall effectiveness of both human and automated responses. \n Identify potential failure modes, inconsistencies, or areas for improvement within automated customer support interactions. \n Provide actionable feedback and reporting to enhance the customer experience and improve communication workflows. \n Collaborate closely with the customer's team to align evaluation processes and maintain consistency in quality assessment. \n Leverage reference materials to effectively benchmark and calibrate automated responses. \n Document findings and contribute to best practices for continuous service enhancement. \n  Required Skills and Qualifications:  \n Proven background in customer support, customer experience, or a related field with a strong emphasis on written communication. \n Exceptional command of the English language, both written and verbal, with a keen eye for detail and nuance. \n Demonstrated experience in performing quality evaluations or audits of customer support content. \n Analytical mindset with the ability to assess tone, intent, and accuracy in responses. \n Strong organizational and documentation skills for tracking findings and recommendations. \n Comfort working independently in a fully remote environment while collaborating with cross-functional teams. \n Genuine care for delivering outstanding customer experiences through every touchpoint. \n  Preferred Qualifications:  \n Previous experience evaluating or training AI-powered or automated customer support systems. \n Exposure to quality assurance methodologies in a customer support context. \n Background in process improvement, customer support, customer experience or customer service training. \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-12-15",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/customer-support-email-analyst-4426806341?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
