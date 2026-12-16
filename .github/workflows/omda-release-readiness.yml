@@ -1,0 +1,22 @@
+name: OMDA Release Readiness Gate
+on:
+  pull_request:
+    paths:
+      - 'tools/release-readiness/**'
+      - '.github/workflows/omda-release-readiness.yml'
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1, omda-release-readiness-20261216]
+    paths:
+      - 'tools/release-readiness/**'
+      - '.github/workflows/omda-release-readiness.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/release-readiness/index.test.mjs
