@@ -1,0 +1,22 @@
+name: OMDA Safe Log Redactor
+on:
+  pull_request:
+    paths:
+      - 'integrations/omda-safe-log-redactor/**'
+      - '.github/workflows/omda-safe-log-redactor.yml'
+  push:
+    branches: [omda-safe-log-redaction-20261217]
+    paths:
+      - 'integrations/omda-safe-log-redactor/**'
+      - '.github/workflows/omda-safe-log-redactor.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test integrations/omda-safe-log-redactor/redact.test.mjs
