@@ -9,7 +9,10 @@ const patterns=[
 ];
 function redactText(input,counters){
   let out=input.slice(0,MAX_STRING);
-  for(const p of patterns){out=out.replace(p.re,()=>{counters[p.name]=(counters[p.name]||0)+1;return p.replace;});}
+  for(const p of patterns){
+    const matches=[...out.matchAll(p.re)];
+    if(matches.length){counters[p.name]=(counters[p.name]||0)+matches.length;out=out.replace(p.re,p.replace);}
+  }
   return out;
 }
 function walk(value,counters,depth=0){
@@ -24,11 +27,7 @@ function walk(value,counters,depth=0){
     if(entries.length>MAX_ITEMS)throw new Error('Object property limit exceeded');
     const out={};
     for(const [key,v] of entries){
-      if(SECRET_KEY.test(key)){
-        counters.sensitive_field=(counters.sensitive_field||0)+1;
-        out[key]='[REDACTED]';
-        continue;
-      }
+      if(SECRET_KEY.test(key)){counters.sensitive_field=(counters.sensitive_field||0)+1;out[key]='[REDACTED]';continue;}
       const safeKey=redactText(key,counters);
       if(Object.hasOwn(out,safeKey))throw new Error('Redaction caused duplicate object keys');
       out[safeKey]=walk(v,counters,depth+1);
@@ -41,8 +40,7 @@ function walk(value,counters,depth=0){
 function redactJSON(text){
   if(typeof text!=='string'||Buffer.byteLength(text,'utf8')>MAX_INPUT)throw new Error('Input must be JSON text no larger than 64 KiB');
   let parsed;try{parsed=JSON.parse(text);}catch{throw new Error('Invalid JSON input');}
-  const counts={};
-  const output=walk(parsed,counts);
+  const counts={};const output=walk(parsed,counts);
   return {json:JSON.stringify(output,null,2)+'\n',redactions:counts,total:Object.values(counts).reduce((a,b)=>a+b,0)};
 }
 export {redactJSON,MAX_INPUT};
