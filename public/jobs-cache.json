@@ -1,26 +1,7 @@
 {
-  "generatedAt": "2026-12-16T16:09:34.525Z",
+  "generatedAt": "2026-12-17T11:48:25.488Z",
   "source": "Himalayas public API",
   "jobs": [
-    {
-      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/parking-compliance-and-citation-review-specialist",
-      "company": "micro1",
-      "role": "Parking Compliance and Citation Review Specialist",
-      "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/parking-compliance-and-citation-review-specialist?utm_source=api",
-      "description": " Role Title: Parking Compliance and Citation Review Specialist  Role Type: Contractor  Location: Remote   micro1  is engaging Parking Compliance and Citation Review Specialists to contribute expertise to a customer project focused on parking and micromobility citation adjudication. In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters. You'll review parking and micromobility citations and appeals with the acumen of an enforcement officer or hearing examiner, interpreting evidence from signage, curb markings, and scene photography to inform your decisions.  Scope of Work  \n Analyze and review parking and micromobility citations and associated appeals, using your expertise to determine validity and outcome. \n Interpret curb markings, signage, meter, and permit rules to assess compliance in real-world scenarios. \n Provide clear, well-reasoned written decisions supporting each citation review, ensuring thorough documentation of findings. \n Assess photographic evidence to identify rule violations, inconsistencies, or grounds for citation dismissal. \n Capture and submit photos of staged parked-vehicle scenes in your city using your own vehicle, illustrating nuanced compliance or infraction scenarios. \n Contribute structured feedback and insights to support the development and evaluation of advanced AI models. \n Communicate findings and participate in collaborative discussions via written and verbal channels as needed. \n  Preferred Qualifications  \n Extensive experience in parking compliance, citation adjudication, or enforcement, such as work as a parking enforcement officer, hearing examiner, or related field. \n Deep familiarity with interpreting curb markings, parking signage, meters, and permit policies in real-world contexts. \n Proven expertise in reviewing and documenting photographic evidence of parking situations. \n Strong analytical and decision-writing skills, with a keen attention to detail and accuracy. \n Clear, professional written and verbal communication abilities, capable of conveying nuanced reasoning and outcomes. \n Comfort working independently as a remote contributor, with access to a personal vehicle for photo tasks. \n Experience with micromobility compliance (e.g., scooters, bikeshares, loading zones) is a plus. \n  Originally posted on  Himalayas  ",
-      "source": "Himalayas",
-      "published": "2026-12-02",
-      "remote": true,
-      "sourceChecked": true,
-      "applicationChannel": {
-        "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/parking-compliance-and-citation-review-specialist?utm_source=api",
-        "verified": false,
-        "evidence": "job_ad"
-      },
-      "eligibility": "Country filter only; verify employer requirements before applying."
-    },
     {
       "id": "himalayas:https://himalayas.app/companies/arkscale-ventures/jobs/your-own-outsourced-finance-desk-monthly-allowance-from-day-one-profit-share",
       "company": "Arkscale Ventures",
