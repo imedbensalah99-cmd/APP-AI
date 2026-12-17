@@ -1,4 +1,5 @@
 const MAX_INPUT=65536, MAX_DEPTH=8, MAX_ITEMS=100, MAX_STRING=8192;
+const SECRET_KEY=/^(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|authorization|private[_-]?key)$/i;
 const patterns=[
   {name:'authorization',re:/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi,replace:'$1 [REDACTED]'},
   {name:'key_assignment',re:/\b(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|authorization)\s*([=:])\s*["']?[^\s"',;}]+/gi,replace:'$1$2[REDACTED]'},
@@ -23,6 +24,11 @@ function walk(value,counters,depth=0){
     if(entries.length>MAX_ITEMS)throw new Error('Object property limit exceeded');
     const out={};
     for(const [key,v] of entries){
+      if(SECRET_KEY.test(key)){
+        counters.sensitive_field=(counters.sensitive_field||0)+1;
+        out[key]='[REDACTED]';
+        continue;
+      }
       const safeKey=redactText(key,counters);
       if(Object.hasOwn(out,safeKey))throw new Error('Redaction caused duplicate object keys');
       out[safeKey]=walk(v,counters,depth+1);
