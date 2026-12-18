@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:48:25.488Z",
+  "generatedAt": "2026-12-18T11:28:59.273Z",
   "source": "Himalayas public API",
   "jobs": [
     {
@@ -60,25 +60,6 @@
       "eligibility": "Country filter only; verify employer requirements before applying."
     },
     {
-      "id": "himalayas:https://himalayas.app/companies/uphone-esim/jobs/customer-service-executive",
-      "company": "uPhone eSIM",
-      "role": "Customer Service Executive",
-      "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/uphone-esim/jobs/customer-service-executive?utm_source=api",
-      "description": " Customer Service Executive — uPhone  uPhone · Fully remote (work from anywhere) · Full-time · Apply to   Posted 18 November 2026 · Open until 17 January 2027  Fully remote — work from anywhere in the world, with no country restriction. Compensation is competitive and negotiable based on experience.  About uPhone  uPhone is an eSIM marketplace built for modern travellers, available at  (). The service is operated by Targa Limited, a company registered in Hong Kong. The team is small, remote-first, and based across Europe and Asia.  uPhone was founded on a simple belief: staying connected abroad should not be expensive, complicated, or stressful. The company sources eSIM data plans from multiple suppliers across 150+ countries so travellers can get a fair price — without hidden fees, locked contracts, roaming charges, or the plastic waste of a physical SIM card.  What uPhone eSIM is, in practice: an eSIM is a digital SIM profile built into the phone. Customers choose a country, regional, or global data plan (5,000+ plans are listed, including unlimited-data options and a Globetrotter plan covering 150+ countries on one eSIM), pay securely (card or PayPal; other methods, including crypto on the Crypto eSIM checkout, are listed on the site), and receive a QR code by email — typically within seconds. They scan it in iPhone or Android settings and can be connected in under two minutes, with no store visit. The physical SIM stays in the phone, so the home number remains available. Plans are data-only; calls and texts abroad are made over apps such as WhatsApp, FaceTime, or iMessage. Monthly and yearly plans are available for trips of 30 days or more. Plans are listed from about $2, with no contract.  uPhone publishes 24/7 customer support via live chat and email (the help centre cites a typical response time under two minutes), a 30-day unused-eSIM refund if the QR code has not been scanned and the eSIM has not been installed or activated, and a rating of 4.8/5 from 50,000+ travellers who trust the service.  Company values, as stated on the About Us page: transparency (what you see is what you pay), simplicity (purchase to connected in under two minutes), reliability (24/7 support and a clear refund policy), and sustainability (digital eSIMs mean zero plastic waste).  The role  We are hiring a Customer Service Executive to be a frontline point of contact for travellers using uPhone eSIM.  You will help customers choose a plan, install their eSIM, troubleshoot connection issues, and understand refunds and top-ups — over live chat and email. Many conversations happen just before a flight or just after landing, so clear, accurate, and calm help matters. This is a fully remote, full-time role — you can work from anywhere in the world. Support is published as 24/7, with a typical response time under two minutes, so this role includes shift work. That may include evenings, nights, weekends, or public holidays, as agreed with the team.  You do not need to be an engineer. You do need to follow documentation, explain technical steps in plain language, and know when to escalate.  Responsibilities  - Respond to customer questions on live chat and email within the team's service standards, aiming to protect the published typical response time of under two minutes.  - Help travellers choose an appropriate country, regional, or global plan (including unlimited and longer-stay monthly or yearly options) and explain what is included: uPhone plans are data-only; the physical SIM and home number can stay in the phone; calls and texts go through apps such as WhatsApp, FaceTime, or iMessage.  - Walk customers through purchase, QR-code delivery, installation on iPhone and Android, and when to activate (profiles can be installed before travel; data should usually be turned on at the destination so validity starts when it is needed).  - Troubleshoot common issues using the documented playbooks: device compatibility, carrier locks, APN settings, activation delays (typically under two minutes, occasionally up to around ten), coverage at the destination, top-ups, and exhausted data.  - Explain and process requests under the 30-day unused-eSIM refund policy (full refund only if the QR code has not been scanned and the eSIM has not been installed or activated). Escalating anything that does not fit the policy.  - Keep accurate notes, use approved macros, and flag repeating product, supplier, or documentation problems to the Customer Service Manager.  - Treat every traveller with patience and clarity, including people who are in a hurry, offline at an airport, or not confident with phone settings.  - Work in the team's live-chat and email tools, following the documented processes for each shift.  Requirements  - Experience in customer service, support, or a similar written-and-chat role, ideally in travel, e-commerce, telecom, or another digital consumer product.  - Excellent written English and the ability to give step-by-step instructions ",
-      "source": "Himalayas",
-      "published": "2026-11-18",
-      "remote": true,
-      "sourceChecked": true,
-      "applicationChannel": {
-        "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/uphone-esim/jobs/customer-service-executive?utm_source=api",
-        "verified": false,
-        "evidence": "job_ad"
-      },
-      "eligibility": "Country filter only; verify employer requirements before applying."
-    },
-    {
       "id": "himalayas:https://himalayas.app/companies/micro1/jobs/customer-support-email-analyst-4426806341",
       "company": "micro1",
       "role": "Customer Support Email Analyst",
@@ -92,6 +73,25 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/micro1/jobs/customer-support-email-analyst-4426806341?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/telecommunications-customer-support-specialist",
+      "company": "micro1",
+      "role": "Telecommunications Customer Support Specialist",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/telecommunications-customer-support-specialist?utm_source=api",
+      "description": " Role Title: Telecommunications Customer Support Specialist  Role Type: Contractor  Location: Remote   micro1  is engaging Telecommunications Customer Support Specialists to contribute their expertise to a customer's project focused on elevating client interaction and satisfaction within the telecommunications sector. In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters. This opportunity is ideal for professionals who are passionate about clear, effective communication, and who thrive in environments that demand both technical proficiency and customer empathy.  Scope of Work  \n Deliver high-quality written and verbal responses to simulated telecommunications support inquiries, enhancing and refining conversational AI accuracy. \n Analyze customer scenarios to identify root causes and recommend effective troubleshooting strategies. \n Document real-world telecommunications support workflows, identifying gaps or opportunities for process improvement. \n Evaluate AI-generated support dialogue for quality, clarity, and technical correctness, providing actionable feedback. \n Develop detailed knowledge articles and training content based on current industry practices and customer needs. \n Collaborate with technical teams to ensure feedback aligns with telecommunications best practices and standards. \n Participate in user-experience testing of support tools and interfaces, offering insights from a practitioner’s perspective. \n  Preferred Qualifications  \n Demonstrated expertise in telecommunications customer support, including troubleshooting, escalation, and resolution processes. \n Exceptional written and verbal communication skills, with an eye for detail and clarity. \n Experience creating or reviewing help documentation, FAQs, or customer-facing technical materials. \n Strong analytical thinking and problem-solving abilities focused on user experience improvement. \n Familiarity with telecommunications systems, such as VoIP, mobile networks, or broadband services. \n Ability to provide constructive, actionable feedback on both technical and interpersonal support interactions. \n Adaptability and enthusiasm for participating in innovative projects within a remote, collaborative environment. \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-11-20",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/telecommunications-customer-support-specialist?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
