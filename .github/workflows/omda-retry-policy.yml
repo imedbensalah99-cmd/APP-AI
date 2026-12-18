@@ -1,0 +1,23 @@
+name: OMDA Retry Policy
+on:
+  push:
+    branches: [omda-retry-policy-20261218]
+    paths:
+      - "integrations/omda-retry-policy/**"
+      - ".github/workflows/omda-retry-policy.yml"
+  pull_request:
+    paths:
+      - "integrations/omda-retry-policy/**"
+      - ".github/workflows/omda-retry-policy.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/omda-retry-policy/index.test.mjs
