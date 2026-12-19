@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T11:28:59.273Z",
+  "generatedAt": "2026-12-19T10:54:01.393Z",
   "source": "Himalayas public API",
   "jobs": [
     {
@@ -92,6 +92,25 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/micro1/jobs/telecommunications-customer-support-specialist?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist",
+      "company": "micro1",
+      "role": "Airline Customer Service Specialist",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist?utm_source=api",
+      "description": " Role Title: Airline Customer Service Specialist  Role Type: Contractor  Location: Remote   micro1  is engaging Airline Customer Service Specialists to contribute their industry knowledge to a specialized customer project. In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters.  Scope of Work  \n Deliver realistic, domain-specific written and verbal interactions based on common and complex airline customer service scenarios. \n Simulate and document customer support conversations covering flight bookings, cancellations, delays, rebookings, baggage inquiries, and disruption management. \n Evaluate, review, and provide feedback on AI-generated responses to ensure accuracy, empathy, and professionalism. \n Identify common customer pain points and communicate nuanced case details to inform model training and optimization. \n Prepare detailed summaries of customer interactions, highlighting escalation and resolution steps. \n Support improvements in the model by clarifying airline procedures and compliance requirements via text and voice inputs. \n Collaborate virtually with project managers and AI developers to address evolving deliverable needs. \n  Preferred Qualifications  \n Professional experience in airline or aviation customer service, preferably in a call center environment. \n Expertise handling flight reservations, cancellations, delays, rebookings, and baggage concerns. \n Demonstrated skill managing customer complaints and resolving challenging situations with poise. \n Full fluency in spoken and written English, with strong verbal communication skills suitable for voice training tasks. \n Ability to convey empathy, active listening, and a customer-first mindset in all interactions. \n Strong documentation and scenario-writing skills with attention to procedural accuracy. \n Familiarity with airline industry regulations, operational protocols, and CRM/ticketing systems is a plus. \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-11-25",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
