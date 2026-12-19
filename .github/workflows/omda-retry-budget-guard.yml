@@ -1,0 +1,26 @@
+name: OMDA Retry Budget Guard
+
+on:
+  push:
+    branches: [omda-retry-budget-guard-20261219]
+    paths:
+      - "integrations/omda-retry-budget-guard/**"
+      - ".github/workflows/omda-retry-budget-guard.yml"
+  pull_request:
+    paths:
+      - "integrations/omda-retry-budget-guard/**"
+      - ".github/workflows/omda-retry-budget-guard.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/omda-retry-budget-guard/index.test.mjs
