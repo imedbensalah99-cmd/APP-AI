@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { planTaskRecovery } from './index.mjs';
+const now=Date.parse('2026-12-20T05:00:00.000Z');
+const base={taskId:'task-42',status:'running',attempt:1,maxAttempts:3,leaseExpiresAt:'2026-12-20T04:59:00Z',executionSafety:'read_only'};
+test('schedules retry for expired read-only lease',()=>{const r=planTaskRecovery(base,{now,retryDelayMs:2000});assert.equal(r.action,'schedule_retry');assert.equal(r.nextAttempt,2);assert.equal(r.nextRunAt,'2026-12-20T05:00:02.000Z');});
+test('waits while lease is valid',()=>assert.equal(planTaskRecovery({...base,leaseExpiresAt:'2026-12-20T05:01:00Z'},{now}).action,'wait'));
+test('never automatically replays non-idempotent work',()=>assert.equal(planTaskRecovery({...base,executionSafety:'non_idempotent'},{now}).action,'needs_review'));
+test('requires stable idempotency key',()=>assert.equal(planTaskRecovery({...base,executionSafety:'idempotent'},{now}).reason,'missing_idempotency_key'));
+test('passes idempotency key through',()=>{const r=planTaskRecovery({...base,executionSafety:'idempotent',idempotencyKey:'stable-key-123'},{now});assert.equal(r.action,'schedule_retry');assert.equal(r.idempotencyKey,'stable-key-123');});
+test('marks failed at attempt limit',()=>assert.equal(planTaskRecovery({...base,attempt:3},{now}).action,'mark_failed'));
+test('does not recover non-running tasks',()=>assert.equal(planTaskRecovery({...base,status:'succeeded'},{now}).action,'no_recovery'));
+test('rejects unknown fields and unsafe bounds',()=>{assert.throws(()=>planTaskRecovery({...base,secret:'x'},{now}),/unknown task field/);assert.throws(()=>planTaskRecovery(base,{now,retryDelayMs:999999999}),/out of bounds/);});
