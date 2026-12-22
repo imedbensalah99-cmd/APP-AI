@@ -5,7 +5,7 @@ on:
       - 'integrations/omda-incident-timeline/**'
       - '.github/workflows/omda-incident-timeline.yml'
   push:
-    branches: [omda-freellmapi-secure-runtime-v1]
+    branches: [omda-freellmapi-secure-runtime-v1, omda-incident-timeline-20261222]
     paths:
       - 'integrations/omda-incident-timeline/**'
       - '.github/workflows/omda-incident-timeline.yml'
