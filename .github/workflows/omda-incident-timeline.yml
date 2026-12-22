@@ -1,0 +1,22 @@
+name: OMDA Incident Timeline
+on:
+  pull_request:
+    paths:
+      - 'integrations/omda-incident-timeline/**'
+      - '.github/workflows/omda-incident-timeline.yml'
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1]
+    paths:
+      - 'integrations/omda-incident-timeline/**'
+      - '.github/workflows/omda-incident-timeline.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test integrations/omda-incident-timeline/timeline.test.mjs
