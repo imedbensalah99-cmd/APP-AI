@@ -17,6 +17,15 @@ test('appends ordered records with a verifiable hash chain', () => {
   assert.equal(chain.export()[1].previousHash, chain.export()[0].hash);
 });
 
+test('isolates appended details from caller mutation', () => {
+  const chain = createAuditChain();
+  const input = event();
+  chain.append(input);
+  input.details.attempt = 99;
+  assert.equal(chain.verify().valid, true);
+  assert.equal(chain.export()[0].event.details.attempt, 1);
+});
+
 test('detects modified event details', () => {
   const chain = createAuditChain(); chain.append(event());
   const copy = chain.export(); copy[0].event.details.attempt = 9;
