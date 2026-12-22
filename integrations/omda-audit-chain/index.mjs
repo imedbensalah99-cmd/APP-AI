@@ -45,7 +45,7 @@ export function createAuditChain({ maxEvents = MAX_EVENTS } = {}) {
   return Object.freeze({
     append(input) {
       if (records.length >= maxEvents) throw new RangeError('audit chain capacity reached');
-      const event = validate(input);
+      const event = structuredClone(validate(input));
       if (records.some(r => r.event.eventId === event.eventId)) throw new TypeError('duplicate eventId');
       const previousHash = records.at(-1)?.hash ?? GENESIS;
       const record = { sequence: records.length + 1, previousHash, event };
