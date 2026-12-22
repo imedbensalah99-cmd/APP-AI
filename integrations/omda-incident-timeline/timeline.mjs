@@ -2,7 +2,7 @@ const MAX_ENTRIES = 10_000;
 const MAX_MESSAGE_LENGTH = 4_000;
 const SECRET_PATTERNS = [
   /\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi,
-  /\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password)\b(["']?\s*[:=]\s*["']?)[^\s"',}]+/gi,
+  /\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|token)\b(["']?\s*[:=]\s*["']?)[^\s"',}]+/gi,
   /\b(?:ghp_|github_pat_|gsk_|sk-)[A-Za-z0-9_\/-]{12,}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
 ];
