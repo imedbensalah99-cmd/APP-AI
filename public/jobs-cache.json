@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T12:51:25.816Z",
+  "generatedAt": "2026-12-23T12:30:58.393Z",
   "source": "Himalayas public API",
   "jobs": [
     {
@@ -60,6 +60,25 @@
       "eligibility": "Country filter only; verify employer requirements before applying."
     },
     {
+      "id": "himalayas:https://himalayas.app/companies/boosta/jobs/customer-support-part-time",
+      "company": "Boosta",
+      "role": "Customer Support (Part-time)",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/boosta/jobs/customer-support-part-time?utm_source=api",
+      "description": " Hi!  We are   Boosta , a holding tech company  that creates, develops, and invests in digital businesses with global potential. Today, we collaborate with over 800 specialists from different parts of the world, and millions of users use our products and services.  We’re currently looking for a  Customer Support  to join a business that is developing an AI-powered platform for creating advertising creatives and launching digital campaigns. In this role, you will help customers use the product, explain charges and plans, and handle cancellation and refund requests in live chat and by email.  The product automates key stages of the digital advertising process — from creating ad creatives to launching and optimizing campaigns. It enables businesses to test advertising ideas faster, launch more campaigns, and identify which creatives perform best with their audiences.  There are two schedule options for this role:    Option 1: 09:00–10:00 and 15:00–19:00.   Option 2: 19:00–00:00.    What will be your focus:    Reply to customers in live chat and by email.   Help customers use the product: adding products, creating image and video ads, publishing and launching them.   Explain charges, credits, plans and renewals in plain language.   Handle cancellation and refund requests according to our policy, and escalate exceptions.   Review AI-drafted replies, correct them and send them.   Investigate failed generations and technical problems, and pass clear bug reports to the team.   Spot disputes and chargeback risks early and escalate them.   Keep reply templates and the support playbook up to date.   Share recurring problems and customer feedback with the product team.    You’re a great fit if you:    Written English at B2 or higher: clear, natural replies without a script.   Basic technical literacy: you understand how web products work (accounts, browsers, cache and cookies, file formats, integrations) and pick up new tools quickly.   Confidence with upset customers: you stay calm, polite and firm on policy.   Ability to work out what happened from account data (payments, credits, activity) before replying.   Comfort handling several chat and email conversations at once.    Desirable skills:    Experience with subscription products, chargebacks and payment disputes.   Basic knowledge of Meta Ads (Facebook, Instagram) or e-commerce platforms such as Shopify and Etsy.   Hands-on use of AI tools for images, video or text.   Experience editing AI-drafted replies.   Experience writing help articles, FAQs or reply templates.    Here’s what our hiring process looks like:    Stage 1. Pre-screen.   Stage 2. Interview.   Stage 3. Reference check.   Stage 4. Job Offer.    What’s waiting for you at  Boosta ?  Unlock your potential:    Build a product from the ground up and have a say in key decisions.   Work in an environment that gives you the freedom and space to take action.   Grow alongside strong A-players who share their expertise and are always ready to boost each other.   Keep learning through internal and external talks, courses.    Choose your own rhythm:    Work remotely or from our office in Kyiv or coworking spaces in Lviv and Warsaw.   Plan your workday your way — we offer a flexible schedule because results matter most.   Take time to recharge: vacation, sick leave, plus all public holidays.   Need more flexibility? You can move a working day to a weekend and vice versa when needed.    Keep your balance:    Take care of your health with medical insurance, our Mental Health program, and compensation for psychological support sessions.   Get involved in socially impactful initiatives, including our Ukrainian Victory Support program.   Celebrate important moments — receive gifts for meaningful milestones in your personal and professional life.   Join quarterly team-building activities, both online and offline — because strong teams are built beyond work, too.     Ready to build from scratch? Make your ambition happen here.   Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-12-23",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/boosta/jobs/customer-support-part-time?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
       "id": "himalayas:https://himalayas.app/companies/20four7va/jobs/cpt-11837-executive-operations-virtual-assistant",
       "company": "20four7VA",
       "role": "CPT-11837 Executive & Operations Virtual Assistant",
@@ -92,25 +111,6 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/micro1/jobs/telecommunications-customer-support-specialist?utm_source=api",
-        "verified": false,
-        "evidence": "job_ad"
-      },
-      "eligibility": "Country filter only; verify employer requirements before applying."
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist",
-      "company": "micro1",
-      "role": "Airline Customer Service Specialist",
-      "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist?utm_source=api",
-      "description": " Role Title: Airline Customer Service Specialist  Role Type: Contractor  Location: Remote   micro1  is engaging Airline Customer Service Specialists to contribute their industry knowledge to a specialized customer project. In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters.  Scope of Work  \n Deliver realistic, domain-specific written and verbal interactions based on common and complex airline customer service scenarios. \n Simulate and document customer support conversations covering flight bookings, cancellations, delays, rebookings, baggage inquiries, and disruption management. \n Evaluate, review, and provide feedback on AI-generated responses to ensure accuracy, empathy, and professionalism. \n Identify common customer pain points and communicate nuanced case details to inform model training and optimization. \n Prepare detailed summaries of customer interactions, highlighting escalation and resolution steps. \n Support improvements in the model by clarifying airline procedures and compliance requirements via text and voice inputs. \n Collaborate virtually with project managers and AI developers to address evolving deliverable needs. \n  Preferred Qualifications  \n Professional experience in airline or aviation customer service, preferably in a call center environment. \n Expertise handling flight reservations, cancellations, delays, rebookings, and baggage concerns. \n Demonstrated skill managing customer complaints and resolving challenging situations with poise. \n Full fluency in spoken and written English, with strong verbal communication skills suitable for voice training tasks. \n Ability to convey empathy, active listening, and a customer-first mindset in all interactions. \n Strong documentation and scenario-writing skills with attention to procedural accuracy. \n Familiarity with airline industry regulations, operational protocols, and CRM/ticketing systems is a plus. \n  Originally posted on  Himalayas  ",
-      "source": "Himalayas",
-      "published": "2026-11-25",
-      "remote": true,
-      "sourceChecked": true,
-      "applicationChannel": {
-        "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
