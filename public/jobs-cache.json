@@ -1,7 +1,26 @@
 {
-  "generatedAt": "2026-12-23T12:30:58.393Z",
+  "generatedAt": "2026-12-24T12:39:33.542Z",
   "source": "Himalayas public API",
   "jobs": [
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/parking-compliance-and-citation-review-specialist",
+      "company": "micro1",
+      "role": "Parking Compliance and Citation Review Specialist",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/parking-compliance-and-citation-review-specialist?utm_source=api",
+      "description": " Role Title: Parking Compliance and Citation Review Specialist  Role Type: Contractor  Location: Remote   micro1  is engaging Parking Compliance and Citation Review Specialists to contribute expertise to a customer project focused on parking and micromobility citation adjudication. In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters. You'll review parking and micromobility citations and appeals with the acumen of an enforcement officer or hearing examiner, interpreting evidence from signage, curb markings, and scene photography to inform your decisions.  Scope of Work  \n Analyze and review parking and micromobility citations and associated appeals, using your expertise to determine validity and outcome. \n Interpret curb markings, signage, meter, and permit rules to assess compliance in real-world scenarios. \n Provide clear, well-reasoned written decisions supporting each citation review, ensuring thorough documentation of findings. \n Assess photographic evidence to identify rule violations, inconsistencies, or grounds for citation dismissal. \n Capture and submit photos of staged parked-vehicle scenes in your city using your own vehicle, illustrating nuanced compliance or infraction scenarios. \n Contribute structured feedback and insights to support the development and evaluation of advanced AI models. \n Communicate findings and participate in collaborative discussions via written and verbal channels as needed. \n  Preferred Qualifications  \n Extensive experience in parking compliance, citation adjudication, or enforcement, such as work as a parking enforcement officer, hearing examiner, or related field. \n Deep familiarity with interpreting curb markings, parking signage, meters, and permit policies in real-world contexts. \n Proven expertise in reviewing and documenting photographic evidence of parking situations. \n Strong analytical and decision-writing skills, with a keen attention to detail and accuracy. \n Clear, professional written and verbal communication abilities, capable of conveying nuanced reasoning and outcomes. \n Comfort working independently as a remote contributor, with access to a personal vehicle for photo tasks. \n Experience with micromobility compliance (e.g., scooters, bikeshares, loading zones) is a plus. \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-12-02",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/parking-compliance-and-citation-review-specialist?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
     {
       "id": "himalayas:https://himalayas.app/companies/arkscale-ventures/jobs/your-own-outsourced-finance-desk-monthly-allowance-from-day-one-profit-share",
       "company": "Arkscale Ventures",
@@ -10,7 +29,7 @@
       "sourceUrl": "https://himalayas.app/companies/arkscale-ventures/jobs/your-own-outsourced-finance-desk-monthly-allowance-from-day-one-profit-share?utm_source=api",
       "description": " You have personally won your own bookkeeping, accounting or finance back office clients and delivered the work. Now launch your own outsourced finance desk, backed by Arkscale Ventures.  The one requirement: a track record of winning your own clients. Bookkeeping, accounting or finance back office clients that you found and signed yourself, with numbers you can share: how many, who they were and the monthly fees they pay. Applications without that track record are not reviewed.  You run the desk: you win the clients and deliver the work, and Arkscale Ventures backs it.  What you get  \n A monthly allowance from day one to cover your living costs while you build. \n 15 to 30% of the company as shares, and a profit share on top, including on the team you grow. \n Your own company (UK, Dubai or US, depending on the market), brand, website, email, CRM, engagement terms and the whole back office, done for you. \n We fund the growth: software, tools and your first hires. \n  Who this is for: a 360 finance professional  \n You have personally won paying clients for bookkeeping, monthly accounts, cash flow forecasts, management reporting, financial planning or accounting system setup (Xero, QuickBooks, Zoho), and delivered the work yourself. \n A niche you know well (for example agencies, e-commerce or professional services), and a clear view of the first clients you would go after. \n You want to build your own desk, full time: not freelance work and not part time. \n  To apply, answer three questions:  \n Have you personally won your own finance clients? Tell us about the bookkeeping, accounting or finance clients you have won yourself over the last two or three years: roughly how many, who they were, how you found them and got the first meeting, the monthly fees they pay, and how long it usually takes you from first contact to the first invoice. Names can be anonymised. \n What finance desk would you build with us, in which niche, and which first three clients would you go after? \n Your country, time zone, earliest start date, and the best email to reach you. \n  Applications without these three answers are not reviewed.  Originally posted on  Himalayas  ",
       "source": "Himalayas",
-      "published": "2026-12-15",
+      "published": "2026-12-24",
       "remote": true,
       "sourceChecked": true,
       "applicationChannel": {
@@ -35,44 +54,6 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/itutoronline/jobs/online-accounting-and-finance-tutor-freelance-remote-europe?utm_source=api",
-        "verified": false,
-        "evidence": "job_ad"
-      },
-      "eligibility": "Country filter only; verify employer requirements before applying."
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/xperteez-technology/jobs/finance-research-expert-remote-contract",
-      "company": "Xperteez Technology",
-      "role": "🌍 Finance Research Expert, Remote- Contract",
-      "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/xperteez-technology/jobs/finance-research-expert-remote-contract?utm_source=api",
-      "description": "  Role Title:  Finance Research Expert   Role Type:  Contract   Location:  Remote  Required Skills:  \n  Equity Research  \n  FP&amp;A  \n  Corporate Finance  \n  Accounting or Audit  \n  Investor Relations  \n  Credit Analysis  \n  Opportunity Snapshot:  \n   Time per task:  around 4 to 8 hours  \n   Location:  Remote, worldwide  \n   You’ll need:  Hands-on experience reading US SEC filings and familiarity with US GAAP  \n   Your tasks:  Write finance research questions with a verified, sourced answer, and check each one against what AI models answer  \n  Scope of Work:  \n  You will work on questions about real US public companies. Each question points to information that sits in long filings or IR materials, or that requires comparing several of them to find the right answer.  \n  Write questions that require finding a specific figure in a 10-K, 10-Q, 8-K, proxy statement, earnings release or investor presentation.  \n  Write questions where two documents show different numbers and the answer depends on knowing which one is correct (for example, original vs. restated figures, or adjusted vs. reported).  \n  Pay attention to period and document version: the right fiscal year, the right filing, the latest amended version.  \n  Test each question against current AI models and keep only the ones they answer incorrectly.  \n  Rewrite questions when the wording allows more than one valid answer.  \n  What we’re looking for:  \n  Hands-on work with US filings in one of these backgrounds:   \n  Equity research or investment analysis (sell-side or buy-side) covering US companies. Investment banking or corporate development. (M&amp;A, equity capital markets), with experience in deal filings, prospectuses, ownership history and subsidiary structures.  \n  Credit or restructuring analysis, with experience in credit agreements, bond terms and bankruptcy filings.  \n  SEC reporting or audit. (Big 4 audit, corporate reporting), with experience in restatements, footnotes and how figures change across filings.  \n  Corporate law or due diligence. (Securities law, KYC, investigations), with experience tracing entities, executives and related parties across records.  \n  You should also be comfortable reading long filings, including footnotes and tables, and have clear written English.  \n  How the selection process works:  \n  Apply with your resume and a short profile.  \n  Complete the finance interview. It is a short conversation about your experience with US filings and financial reporting. You don’t need to prepare or write anything. Finishing it is what moves your application forward.  \n  Review. We check your experience against what the project needs.  \n  Onboarding and first task. If selected, you get the guidelines and start with an initial task, which is reviewed before you continue.  \n  Originally posted on  Himalayas  ",
-      "source": "Himalayas",
-      "published": "2026-11-28",
-      "remote": true,
-      "sourceChecked": true,
-      "applicationChannel": {
-        "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/xperteez-technology/jobs/finance-research-expert-remote-contract?utm_source=api",
-        "verified": false,
-        "evidence": "job_ad"
-      },
-      "eligibility": "Country filter only; verify employer requirements before applying."
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/boosta/jobs/customer-support-part-time",
-      "company": "Boosta",
-      "role": "Customer Support (Part-time)",
-      "location": "Remote · worldwide listing",
-      "sourceUrl": "https://himalayas.app/companies/boosta/jobs/customer-support-part-time?utm_source=api",
-      "description": " Hi!  We are   Boosta , a holding tech company  that creates, develops, and invests in digital businesses with global potential. Today, we collaborate with over 800 specialists from different parts of the world, and millions of users use our products and services.  We’re currently looking for a  Customer Support  to join a business that is developing an AI-powered platform for creating advertising creatives and launching digital campaigns. In this role, you will help customers use the product, explain charges and plans, and handle cancellation and refund requests in live chat and by email.  The product automates key stages of the digital advertising process — from creating ad creatives to launching and optimizing campaigns. It enables businesses to test advertising ideas faster, launch more campaigns, and identify which creatives perform best with their audiences.  There are two schedule options for this role:    Option 1: 09:00–10:00 and 15:00–19:00.   Option 2: 19:00–00:00.    What will be your focus:    Reply to customers in live chat and by email.   Help customers use the product: adding products, creating image and video ads, publishing and launching them.   Explain charges, credits, plans and renewals in plain language.   Handle cancellation and refund requests according to our policy, and escalate exceptions.   Review AI-drafted replies, correct them and send them.   Investigate failed generations and technical problems, and pass clear bug reports to the team.   Spot disputes and chargeback risks early and escalate them.   Keep reply templates and the support playbook up to date.   Share recurring problems and customer feedback with the product team.    You’re a great fit if you:    Written English at B2 or higher: clear, natural replies without a script.   Basic technical literacy: you understand how web products work (accounts, browsers, cache and cookies, file formats, integrations) and pick up new tools quickly.   Confidence with upset customers: you stay calm, polite and firm on policy.   Ability to work out what happened from account data (payments, credits, activity) before replying.   Comfort handling several chat and email conversations at once.    Desirable skills:    Experience with subscription products, chargebacks and payment disputes.   Basic knowledge of Meta Ads (Facebook, Instagram) or e-commerce platforms such as Shopify and Etsy.   Hands-on use of AI tools for images, video or text.   Experience editing AI-drafted replies.   Experience writing help articles, FAQs or reply templates.    Here’s what our hiring process looks like:    Stage 1. Pre-screen.   Stage 2. Interview.   Stage 3. Reference check.   Stage 4. Job Offer.    What’s waiting for you at  Boosta ?  Unlock your potential:    Build a product from the ground up and have a say in key decisions.   Work in an environment that gives you the freedom and space to take action.   Grow alongside strong A-players who share their expertise and are always ready to boost each other.   Keep learning through internal and external talks, courses.    Choose your own rhythm:    Work remotely or from our office in Kyiv or coworking spaces in Lviv and Warsaw.   Plan your workday your way — we offer a flexible schedule because results matter most.   Take time to recharge: vacation, sick leave, plus all public holidays.   Need more flexibility? You can move a working day to a weekend and vice versa when needed.    Keep your balance:    Take care of your health with medical insurance, our Mental Health program, and compensation for psychological support sessions.   Get involved in socially impactful initiatives, including our Ukrainian Victory Support program.   Celebrate important moments — receive gifts for meaningful milestones in your personal and professional life.   Join quarterly team-building activities, both online and offline — because strong teams are built beyond work, too.     Ready to build from scratch? Make your ambition happen here.   Originally posted on  Himalayas  ",
-      "source": "Himalayas",
-      "published": "2026-12-23",
-      "remote": true,
-      "sourceChecked": true,
-      "applicationChannel": {
-        "kind": "website_only",
-        "sourceUrl": "https://himalayas.app/companies/boosta/jobs/customer-support-part-time?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
@@ -111,6 +92,25 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/micro1/jobs/telecommunications-customer-support-specialist?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist",
+      "company": "micro1",
+      "role": "Airline Customer Service Specialist",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist?utm_source=api",
+      "description": " Role Title: Airline Customer Service Specialist  Role Type: Contractor  Location: Remote   micro1  is engaging Airline Customer Service Specialists to contribute their industry knowledge to a specialized customer project. In this role, you'll apply your expertise to help train next-generation AI systems. Your work will shape how models learn, reason, and perform through high-quality, real-world input. No prior experience in AI is required — your domain knowledge is what matters.  Scope of Work  \n Deliver realistic, domain-specific written and verbal interactions based on common and complex airline customer service scenarios. \n Simulate and document customer support conversations covering flight bookings, cancellations, delays, rebookings, baggage inquiries, and disruption management. \n Evaluate, review, and provide feedback on AI-generated responses to ensure accuracy, empathy, and professionalism. \n Identify common customer pain points and communicate nuanced case details to inform model training and optimization. \n Prepare detailed summaries of customer interactions, highlighting escalation and resolution steps. \n Support improvements in the model by clarifying airline procedures and compliance requirements via text and voice inputs. \n Collaborate virtually with project managers and AI developers to address evolving deliverable needs. \n  Preferred Qualifications  \n Professional experience in airline or aviation customer service, preferably in a call center environment. \n Expertise handling flight reservations, cancellations, delays, rebookings, and baggage concerns. \n Demonstrated skill managing customer complaints and resolving challenging situations with poise. \n Full fluency in spoken and written English, with strong verbal communication skills suitable for voice training tasks. \n Ability to convey empathy, active listening, and a customer-first mindset in all interactions. \n Strong documentation and scenario-writing skills with attention to procedural accuracy. \n Familiarity with airline industry regulations, operational protocols, and CRM/ticketing systems is a plus. \n  Originally posted on  Himalayas  ",
+      "source": "Himalayas",
+      "published": "2026-11-25",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/airline-customer-service-specialist?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
