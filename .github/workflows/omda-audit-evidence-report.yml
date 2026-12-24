@@ -1,0 +1,26 @@
+name: OMDA Audit Evidence Report
+
+on:
+  push:
+    branches: [omda-audit-evidence-verifier-20261224]
+    paths:
+      - 'integrations/omda-audit-chain/**'
+      - '.github/workflows/omda-audit-evidence-report.yml'
+  pull_request:
+    paths:
+      - 'integrations/omda-audit-chain/**'
+      - '.github/workflows/omda-audit-evidence-report.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/omda-audit-chain/evidence-report.test.mjs
