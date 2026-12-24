@@ -36,8 +36,8 @@ test('detects a changed historical anchor after later events were appended', () 
   const chain = createAuditChain(); chain.append(event('evt-1'));
   const checkpoint = createAuditCheckpoint(chain.verify());
   chain.append(event('evt-2'));
-  checkpoint.headHash = 'f'.repeat(64);
-  const report = createAuditEvidenceReport(chain.export(), checkpoint);
+  const tamperedCheckpoint = { ...checkpoint, headHash: 'f'.repeat(64) };
+  const report = createAuditEvidenceReport(chain.export(), tamperedCheckpoint);
   assert.equal(report.status, 'invalid');
   assert.equal(report.reason, 'checkpoint_anchor_mismatch');
 });
