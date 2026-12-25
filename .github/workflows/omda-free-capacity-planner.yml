@@ -1,0 +1,23 @@
+name: OMDA Free Capacity Planner
+on:
+  push:
+    branches: [omda-free-capacity-planner-20261225]
+    paths:
+      - 'tools/omda-free-capacity-planner/**'
+      - '.github/workflows/omda-free-capacity-planner.yml'
+  pull_request:
+    paths:
+      - 'tools/omda-free-capacity-planner/**'
+      - '.github/workflows/omda-free-capacity-planner.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/omda-free-capacity-planner/index.test.mjs
