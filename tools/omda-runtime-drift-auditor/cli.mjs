@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { compareSnapshots, formatReport, readSnapshot } from './index.mjs';
 
 const args = process.argv.slice(2);
-if (args.length < 2 || args.length > 4 || args[0] === '--help') {
+if (args.length < 2 || args.length > 5 || args[0] === '--help') {
   console.log('Usage: node tools/omda-runtime-drift-auditor/cli.mjs <baseline.json> <current.json> [--json|--markdown] [--out report-file]');
   process.exit(args[0] === '--help' ? 0 : 1);
 }
