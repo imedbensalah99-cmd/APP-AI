@@ -23,5 +23,5 @@ test('returns BLOCK when a resource reaches 100 percent', () => { const s=good()
 test('rejects unknown fields to prevent hidden payloads', () => { const s=good(); s.secret='do-not-accept'; assert.throws(()=>evaluateSnapshot(s,{now}),/Unknown snapshot field/); });
 test('rejects malformed commit SHA', () => { const s=good(); s.service.commit='abc'; assert.throws(()=>evaluateSnapshot(s,{now}),/40-character SHA/); });
 test('rejects future evidence', () => { const s=good(); s.capturedAt=new Date(now+120_000).toISOString(); assert.throws(()=>evaluateSnapshot(s,{now}),/future/); });
-test('rejects out-of-range resource values', () => { const s=good(); s.resources.bandwidthPct=101; assert.throws(()=>evaluateSnapshot(s,{now}),/percentage/); });
+test('rejects impossible resource values but reports real overage', () => { const s=good(); s.resources.bandwidthPct=130; assert.equal(evaluateSnapshot(s,{now}).decision,'BLOCK'); assert.equal(evaluateSnapshot(s,{now}).resourceHeadroomPct.bandwidthPct,-30); s.resources.bandwidthPct=1001; assert.throws(()=>evaluateSnapshot(s,{now}),/percentage/); });
 test('does not mutate the source snapshot', () => { const s=good(); const before=JSON.stringify(s); evaluateSnapshot(s,{now}); assert.equal(JSON.stringify(s),before); });
