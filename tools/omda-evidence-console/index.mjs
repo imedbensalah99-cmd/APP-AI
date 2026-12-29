@@ -44,7 +44,7 @@ export function evaluateSnapshot(snapshot, { now = Date.now(), maxAgeMinutes = 6
   if (snapshot.service.health === 'unhealthy') reasons.push('Health check is failing');
   if (snapshot.ci.conclusion === 'failure') reasons.push('CI has failed');
   const values = Object.values(snapshot.resources);
-  if (values.some(v => v === 100)) reasons.push('At least one resource reached its stated limit');
+  if (values.some(v => v !== null && v >= 100)) reasons.push('At least one resource reached its stated limit');
 
   const unknown = snapshot.service.status === 'unknown' || snapshot.service.health === 'unknown' ||
     snapshot.service.commit === null || snapshot.ci.conclusion === 'unknown' || values.some(v => v === null);
