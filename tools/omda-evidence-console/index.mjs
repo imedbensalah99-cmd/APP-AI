@@ -13,8 +13,8 @@ function enumValue(value, allowed, label) {
   if (!allowed.includes(value)) throw new TypeError('Invalid ' + label);
 }
 function percent(value, label) {
-  if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100)) {
-    throw new TypeError(label + ' must be null or a percentage from 0 to 100');
+  if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1000)) {
+    throw new TypeError(label + ' must be null or a percentage from 0 to 1000');
   }
 }
 
