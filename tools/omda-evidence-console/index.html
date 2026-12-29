@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMDA Evidence Console</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#090b12;color:#eef2ff}
+*{box-sizing:border-box}body{margin:0;padding:24px;max-width:980px;margin-inline:auto}
+header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(1.6rem,4vw,2.5rem);margin:.2rem 0}p{color:#aab4cc}
+.panel,.tile{background:#141927;border:1px solid #283149;border-radius:16px;padding:18px}
+.panel{margin-top:20px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.tile strong{display:block;font-size:1.4rem}.muted{color:#aab4cc;font-size:.9rem}
+input,button{font:inherit}input{max-width:100%;padding:12px;background:#0d1220;border:1px solid #46516d;border-radius:10px;color:white}
+.status{font-weight:800;font-size:1.4rem;letter-spacing:.06em}.PASS{color:#6ee7a5}.HOLD{color:#fbbf24}.BLOCK{color:#fb7185}
+ul{padding-left:22px}li{margin:.35rem 0}footer{margin-top:24px;color:#8490aa;font-size:.85rem}
+:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+</style></head>
+<body>
+<header><div><div class="muted">LOCAL · READ-ONLY · NO NETWORK</div><h1>OMDA Evidence Console</h1><p>Inspect one sanitized operational snapshot in your browser.</p></div><div><label for="snapshot">Choose snapshot JSON</label><br><input id="snapshot" type="file" accept=".json,application/json"></div></header>
+<section class="panel" aria-live="polite" id="result"><div class="muted">No snapshot loaded</div><p>Select a JSON snapshot from the Runtime Drift Auditor schema. Files are read locally and are not uploaded.</p></section>
+<footer>Evidence is descriptive, not a live monitor or deployment authorization. Unknown or missing values never count as healthy.</footer>
+<script type="module">
+import { evaluateSnapshot } from './index.mjs';
+const picker=document.querySelector('#snapshot'), root=document.querySelector('#result');
+function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
+picker.addEventListener('change',async()=>{
+ const file=picker.files?.[0]; if(!file)return;
+ root.replaceChildren();
+ if(file.size>65536){root.append(node('p','File exceeds the 64 KiB safety limit.'));return;}
+ try{
+  const snapshot=JSON.parse(await file.text());
+  const report=evaluateSnapshot(snapshot);
+  const heading=node('div',report.decision,'status '+report.decision);
+  root.append(heading,node('p','Captured: '+report.capturedAt+' · Evidence age: '+report.ageMinutes+' minutes'));
+  const grid=node('div','');grid.className='tiles';
+  const entries=[
+   ['Service',report.service.status],['Health',report.service.health],['CI',report.ci.conclusion],
+   ['Commit',report.service.commit?report.service.commit.slice(0,12):'Unavailable'],
+   ...Object.entries(report.resourceHeadroomPct).map(([k,v])=>[k,v===null?'Unavailable':v+'% headroom'])
+  ];
+  for(const [label,value] of entries){const tile=node('div','');tile.className='tile';tile.append(node('div',label,'muted'),node('strong',String(value)));grid.append(tile);}
+  root.append(grid,node('h2','Assessment notes'));
+  const list=node('ul','');for(const reason of report.reasons)list.append(node('li',reason));root.append(list);
+ }catch(error){root.append(node('p','Snapshot rejected: '+String(error.message||error)));}
+});
+</script></body></html>

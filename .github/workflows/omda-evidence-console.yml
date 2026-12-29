@@ -1,0 +1,23 @@
+name: OMDA Evidence Console
+on:
+  push:
+    branches: [omda-freellmapi-secure-runtime-v1]
+    paths:
+      - 'tools/omda-evidence-console/**'
+      - '.github/workflows/omda-evidence-console.yml'
+  pull_request:
+    paths:
+      - 'tools/omda-evidence-console/**'
+      - '.github/workflows/omda-evidence-console.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/omda-evidence-console/index.test.mjs
