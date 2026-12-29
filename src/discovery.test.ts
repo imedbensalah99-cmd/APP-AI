@@ -52,12 +52,22 @@ describe('free job discovery', () => {
     expect(rank.scoreLabel).toContain('CV skill matches');
   });
   it('requests the live source rather than hardcoding job listings', async () => {
-    const fakeFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs: [listing] }) });
+    // Keep the response fixture current relative to searchJobFeeds' real clock.
+    // The test verifies URL construction and response normalization, not the
+    // continued availability of a particular third-party job posting.
+    const currentSeconds = Math.floor(Date.now() / 1000);
+    const liveListing = {
+      ...listing,
+      pubDate: currentSeconds - 86400,
+      expiryDate: currentSeconds + 86400 * 20,
+    };
+    const fakeFetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs: [liveListing] }) });
     const jobs = await searchJobFeeds(fakeFetch as unknown as typeof fetch, 'AML');
     expect(fakeFetch).toHaveBeenCalledOnce();
     const address = String(fakeFetch.mock.calls[0][0]);
     expect(address).toContain('himalayas.app/jobs/api/search');
     expect(address).toContain('country=QA');
-    expect(jobs.length).toBeGreaterThan(0);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].company).toBe('Example Finance');
   });
 });
