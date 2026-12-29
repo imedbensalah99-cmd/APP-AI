@@ -10,7 +10,7 @@ The input must match schema version 1:
 - `capturedAt`: ISO timestamp
 - `service`: `status` (live/degraded/offline/unknown), `commit` (40-char SHA or null), `health` (healthy/unhealthy/unknown)
 - `ci.conclusion`: success/failure/cancelled/unknown
-- `resources`: instanceHoursPct, bandwidthPct, buildMinutesPct (0–100 or null)
+- `resources`: instanceHoursPct, bandwidthPct, buildMinutesPct (0–1000 or null; values above 100 represent overage)
 
 Files larger than 64 KiB are rejected. Unknown fields are rejected. Keep secrets, tokens, environment values, request bodies, and personal data out of snapshots.
 
