@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { planWorkflow } from "./index.mjs";
+const limits={maxParallel:2,cpuUnits:4,memoryMb:1024,maxDurationMinutes:120};
+const task=(id,extra={})=>({id,durationMinutes:10,resources:{cpuUnits:1,memoryMb:128},...extra});
+test("parallel independent tasks",()=>{const r=planWorkflow({limits,tasks:[task("a"),task("b")]});assert.equal(r.status,"READY");assert.equal(r.summary.makespanMinutes,10);});
+test("dependencies start after predecessor finishes",()=>{const r=planWorkflow({limits,tasks:[task("a"),task("b",{dependsOn:["a"]})]});assert.equal(r.schedule.find(x=>x.id==="b").startMinute,10);});
+test("priority is deterministic",()=>{const r=planWorkflow({limits:{...limits,maxParallel:1},tasks:[task("z"),task("a",{priority:5})]});assert.equal(r.schedule[0].id,"a");});
+test("blocks impossible resource request",()=>{const r=planWorkflow({limits,tasks:[task("huge",{resources:{cpuUnits:8,memoryMb:128}})]});assert.equal(r.status,"BLOCK");assert.equal(r.unscheduled[0].reason,"resource_request_exceeds_capacity");});
+test("blocks descendants of impossible task",()=>{const r=planWorkflow({limits,tasks:[task("a",{resources:{cpuUnits:9,memoryMb:128}}),task("b",{dependsOn:["a"]})]});assert.equal(r.unscheduled.length,2);});
+test("detects cycle without hanging",()=>{const r=planWorkflow({limits,tasks:[task("a",{dependsOn:["b"]}),task("b",{dependsOn:["a"]})]});assert.equal(r.status,"BLOCK");assert.equal(r.schedule.length,0);});
+test("rejects unknown dependency",()=>assert.throws(()=>planWorkflow({limits,tasks:[task("a",{dependsOn:["missing"]})]}),/unknown dependency/));
+test("rejects duplicate IDs",()=>assert.throws(()=>planWorkflow({limits,tasks:[task("a"),task("a")]}),/duplicate task id/));
+test("rejects unknown fields",()=>assert.throws(()=>planWorkflow({limits,surprise:true,tasks:[task("a")]}),/unknown input field/));
+test("blocks wall clock budget overrun",()=>{const r=planWorkflow({limits:{...limits,maxDurationMinutes:5},tasks:[task("a")]});assert.equal(r.status,"BLOCK");});
+test("bounds task count and duration",()=>{assert.throws(()=>planWorkflow({limits,tasks:[]}),/1..100/);assert.throws(()=>planWorkflow({limits,tasks:[task("a",{durationMinutes:1441})]}),/durationMinutes/);});
+test("does not mutate input",()=>{const input={limits,tasks:[task("a")]},before=structuredClone(input);planWorkflow(input);assert.deepEqual(input,before);});
