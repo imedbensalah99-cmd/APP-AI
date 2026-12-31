@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T12:58:54.724Z",
+  "generatedAt": "2026-12-31T13:18:28.964Z",
   "source": "Himalayas public API",
   "jobs": [
     {
@@ -54,6 +54,25 @@
       "applicationChannel": {
         "kind": "website_only",
         "sourceUrl": "https://himalayas.app/companies/itutoronline/jobs/online-accounting-and-finance-tutor-freelance-remote-europe?utm_source=api",
+        "verified": false,
+        "evidence": "job_ad"
+      },
+      "eligibility": "Country filter only; verify employer requirements before applying."
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/micro1/jobs/domain-researcher-finance",
+      "company": "micro1",
+      "role": "Domain Researcher, Finance",
+      "location": "Remote · worldwide listing",
+      "sourceUrl": "https://himalayas.app/companies/micro1/jobs/domain-researcher-finance?utm_source=api",
+      "description": "  Job Title:  Domain Researcher, Finance   Job Type:  Full-time  Location: Remote     The Role    Join our research team as a Domain Researcher (DR), Finance, where you'll help define the frontier of AI-powered financial reasoning. This role sits at the intersection of large language models, agentic systems, and enterprise finance, with a focus on building rigorous evaluation frameworks that measure, benchmark, and advance AI performance across complex financial workflows.    You will conduct applied research, develop novel methodologies for assessing financial intelligence in AI systems, and partner closely with researchers, engineers, and product teams to shape the next generation of enterprise AI.    What You'll Be Doing   \n  Design, own, and evolve evaluation frameworks for AI agents operating in financial domains, including benchmark suites, scoring methodologies, quality rubrics, and research-grade evaluation protocols.  \n  Conduct original research on financial reasoning, decision-making, and workflow automation, translating findings into measurable improvements in AI system performance.  \n  Develop and curate datasets, test cases, and benchmark environments that capture real-world enterprise finance challenges.  \n  Collaborate with AI researchers, machine learning engineers, and product teams to evaluate, validate, and improve finance-focused models and agentic systems.  \n  Analyze model behavior, failure modes, and performance trends to generate actionable insights and guide research priorities.  \n  Publish internal research findings, technical reports, and best practices that contribute to the broader understanding of AI capabilities in finance.  \n  Stay current with advances in AI, machine learning, financial modeling, evaluation science, and agent architectures, incorporating emerging techniques into research initiatives.  \n  Help establish research standards and thought leadership for enterprise financial intelligence and AI evaluation.  \n  Foster a culture of scientific rigor, experimentation, and collaborative innovation within a distributed research environment.  \n   What We're Looking For   \n  Advanced degree in Finance, Economics, Financial Engineering, Quantitative Finance, or a related field (PhD strongly preferred; MBA, CFA, or equivalent expertise also considered).  \n  Deep domain expertise in one or more areas of finance, including investment research, capital markets, risk management, corporate finance, accounting, or financial analysis.  \n  Demonstrated experience conducting rigorous research, developing analytical methodologies, or building evaluation frameworks in finance or related quantitative disciplines.  \n  Strong ability to translate ambiguous real-world financial problems into measurable research questions and evaluation criteria.  \n  Exceptional analytical and critical-thinking skills, with a track record of solving complex, multidisciplinary problems.  \n  Excellent written and verbal communication skills, including experience producing research reports, technical documentation, or thought leadership content.  \n  Experience working in highly collaborative, cross-functional environments involving research, engineering, and product stakeholders.  \n   Preferred Qualifications   \n  Experience evaluating, benchmarking, or researching large language models, AI agents, reasoning systems, or enterprise AI applications.  \n  Familiarity with agentic workflows, AI evaluation methodologies, synthetic data generation, or model alignment techniques.  \n  Knowledge of contemporary research in machine learning, financial AI, decision intelligence, or computational finance.  \n  Experience designing industry benchmarks, assessment frameworks, or performance standards.  \n  Publication record in academic conferences, journals, industry research, or influential technical publications.  \n  Proficiency with data analysis, experimentation, or quantitative research tools (e.g., Python, SQL, statistical analysis, or machine learning frameworks).  \n   Compensation &amp; Benefits Notice    The national pay range for this full-time position is base salary of $200,000 –$250,000. All employees are eligible for equity compensation, and employees may also receive performance-based bonuses, dependent on role and subject to company policies.  micro1  provides a comprehensive benefits package, including up to 100% reimbursement for health-insurance premiums, paid time off, a 401(K) plan with a company match, and additional benefits designed to support a high-performing, remote-first workforce.     micro1  is an equal opportunity employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex (including pregnancy, sexual orientation, or gender identity), national origin, age, disability, genetic information, veteran status, or any other characteristic protected by applicable local laws, regulations and ordinances. If you need assistance and/or a reasona",
+      "source": "Himalayas",
+      "published": "2026-12-01",
+      "remote": true,
+      "sourceChecked": true,
+      "applicationChannel": {
+        "kind": "website_only",
+        "sourceUrl": "https://himalayas.app/companies/micro1/jobs/domain-researcher-finance?utm_source=api",
         "verified": false,
         "evidence": "job_ad"
       },
