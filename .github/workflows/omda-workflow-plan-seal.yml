@@ -1,0 +1,23 @@
+name: OMDA Workflow Plan Seal
+on:
+  push:
+    branches: [omda-workflow-plan-seal-20270101]
+    paths:
+      - "tools/omda-workflow-plan-seal/**"
+      - ".github/workflows/omda-workflow-plan-seal.yml"
+  pull_request:
+    paths:
+      - "tools/omda-workflow-plan-seal/**"
+      - ".github/workflows/omda-workflow-plan-seal.yml"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tools/omda-workflow-plan-seal/index.test.mjs
